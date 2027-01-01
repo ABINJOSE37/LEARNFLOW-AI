@@ -1,6 +1,13 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
 import type LearnFlowPlugin from "./main";
 import { DEFAULT_SETTINGS } from "./types";
+import { parseTimeToMinutes } from "./utils/timeBlockHelpers";
+
+const GEMINI_MODEL_OPTIONS: Array<{ value: string; label: string }> = [
+	{ value: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite (Default)" },
+	{ value: "gemini-2.5-flash", label: "gemini-2.5-flash" },
+	{ value: "gemini-2.5-pro", label: "gemini-2.5-pro" },
+];
 
 export class LearnFlowSettingTab extends PluginSettingTab {
 	plugin: LearnFlowPlugin;
@@ -22,7 +29,9 @@ export class LearnFlowSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName("Google Gemini API Key")
-			.setDesc("Required for AI-based learning plan generation (used in upcoming steps).")
+			.setDesc(
+				"Required for AI-based learning plan generation. Stored locally in your vault's plugin data.json — avoid committing it to public repositories."
+			)
 			.addText((text) => {
 				text.inputEl.type = "password";
 				text
@@ -33,6 +42,30 @@ export class LearnFlowSettingTab extends PluginSettingTab {
 						await this.plugin.savePluginData();
 						this.plugin.refreshOpenDashboards();
 					});
+			});
+
+		new Setting(containerEl)
+			.setName("Gemini Model")
+			.setDesc("Choose which Google Gemini model is used to generate learning plans.")
+			.addDropdown((dropdown) => {
+				for (const option of GEMINI_MODEL_OPTIONS) {
+					dropdown.addOption(option.value, option.label);
+				}
+				const currentModel =
+					this.plugin.data.settings.geminiModel?.trim() ||
+					DEFAULT_SETTINGS.geminiModel;
+				const hasCurrent = GEMINI_MODEL_OPTIONS.some(
+					(option) => option.value === currentModel
+				);
+				if (!hasCurrent) {
+					dropdown.addOption(currentModel, currentModel);
+				}
+				dropdown.setValue(currentModel).onChange(async (value) => {
+					this.plugin.data.settings.geminiModel =
+						value.trim() || DEFAULT_SETTINGS.geminiModel;
+					await this.plugin.savePluginData();
+					this.plugin.refreshOpenDashboards();
+				});
 			});
 
 		new Setting(containerEl)
@@ -61,7 +94,7 @@ export class LearnFlowSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.data.settings.preferredStudyStartTime)
 					.onChange(async (value) => {
 						const trimmed = value.trim();
-						if (/^\d{2}:\d{2}$/.test(trimmed)) {
+						if (parseTimeToMinutes(trimmed) !== null) {
 							this.plugin.data.settings.preferredStudyStartTime = trimmed;
 							await this.plugin.savePluginData();
 							this.plugin.refreshOpenDashboards();

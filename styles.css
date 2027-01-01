@@ -6,24 +6,25 @@
 .learnflow-dashboard,
 .learnflow-modal,
 .learnflow-topic-modal {
-	--lf-bg: #F5F6F8;
-	--lf-card: #FFFFFF;
-	--lf-surface-alt: #FAFBFD;
-	--lf-input-bg: #FFFFFF;
-	--lf-accent: #5267D8;
-	--lf-accent-hover: #4458C4;
-	--lf-accent-2: #8173C9;
-	--lf-text: #20263A;
-	--lf-muted: #737987;
-	--lf-border: #E6E8EF;
-	--lf-border-hover: #D2D6E2;
-	--lf-soft-purple: #EAE7FA;
-	--lf-soft-purple-hover: #DDD8F6;
-	--lf-success: #329B73;
-	--lf-warning: #D99A42;
-	--lf-danger: #D65C67;
-	--lf-shadow: 0 1px 2px rgba(32, 38, 58, 0.04), 0 4px 12px rgba(32, 38, 58, 0.03);
-	--lf-shadow-hover: 0 4px 14px rgba(32, 38, 58, 0.07);
+	--lf-bg: var(--background-primary);
+	--lf-card: var(--background-secondary);
+	--lf-surface-alt: var(--background-primary-alt, var(--background-secondary-alt));
+	--lf-input-bg: var(--background-modifier-form-field, var(--background-primary));
+	--lf-accent: var(--interactive-accent);
+	--lf-accent-hover: var(--interactive-accent-hover);
+	--lf-accent-2: var(--color-purple, var(--interactive-accent));
+	--lf-text: var(--text-normal);
+	--lf-muted: var(--text-muted);
+	--lf-border: var(--background-modifier-border);
+	--lf-border-hover: var(--background-modifier-border-hover);
+	--lf-soft-accent: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+	--lf-soft-purple: var(--lf-soft-accent);
+	--lf-soft-purple-hover: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+	--lf-success: var(--color-green, #2ea043);
+	--lf-warning: var(--color-orange, #d29922);
+	--lf-danger: var(--text-error, var(--color-red, #d73a49));
+	--lf-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
+	--lf-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.08);
 
 	font-family: "Inter", var(--font-interface, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
 	color: var(--lf-text);
@@ -33,22 +34,6 @@
 .theme-dark .learnflow-dashboard,
 .theme-dark .learnflow-modal,
 .theme-dark .learnflow-topic-modal {
-	--lf-bg: var(--background-primary, #14161D);
-	--lf-card: var(--background-secondary, #1C1F29);
-	--lf-surface-alt: #222634;
-	--lf-input-bg: #171A23;
-	--lf-accent: #6E82F3;
-	--lf-accent-hover: #5C70E3;
-	--lf-accent-2: #9B8EE0;
-	--lf-text: var(--text-normal, #EDF0F7);
-	--lf-muted: var(--text-muted, #9BA3B4);
-	--lf-border: var(--background-modifier-border, #2C3142);
-	--lf-border-hover: #3D445C;
-	--lf-soft-purple: rgba(110, 130, 243, 0.16);
-	--lf-soft-purple-hover: rgba(110, 130, 243, 0.25);
-	--lf-success: #45B88B;
-	--lf-warning: #E5A952;
-	--lf-danger: #E66E78;
 	--lf-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.16);
 	--lf-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
@@ -64,24 +49,21 @@
 	container-name: learnflow-shell;
 }
 
-/* Modal Shell Integration (Light & Dark) */
+/* Modal Shell Integration (Native Obsidian Theme Variables) */
 .modal:has(.learnflow-modal),
 .modal:has(.learnflow-topic-modal) {
-	background-color: #FFFFFF;
-	border: 1px solid #E6E8EF;
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
 	border-radius: 14px;
-	box-shadow: 0 12px 36px rgba(32, 38, 58, 0.12);
-	color: #20263A;
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
+	color: var(--text-normal);
 	max-width: min(560px, calc(100vw - 24px));
 	max-height: calc(100vh - 32px);
 }
 
 .theme-dark .modal:has(.learnflow-modal),
 .theme-dark .modal:has(.learnflow-topic-modal) {
-	background-color: var(--background-secondary, #1C1F29);
-	border-color: var(--background-modifier-border, #2C3142);
 	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-	color: var(--text-normal, #EDF0F7);
 }
 
 .modal:has(.learnflow-modal) .modal-title,
@@ -142,7 +124,7 @@
 	border-radius: 10px;
 	flex-shrink: 0;
 	background: linear-gradient(135deg, var(--lf-accent), var(--lf-accent-2));
-	color: #FFFFFF;
+	color: var(--text-on-accent, #FFFFFF);
 }
 
 .learnflow-logo-icon svg {
@@ -178,6 +160,56 @@
 .learnflow-sidebar-footer {
 	padding-top: 12px;
 	border-top: 1px solid var(--lf-border);
+}
+
+/* Segmented Sub-Navigation Bar (Goals & Plans / Calendar & Schedule) */
+.learnflow-subnav {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+	margin-bottom: 18px;
+	background-color: var(--lf-card);
+	border: 1px solid var(--lf-border);
+	border-radius: 10px;
+	max-width: 100%;
+}
+
+.learnflow-subnav-btn {
+	appearance: none;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--lf-muted);
+	font-size: 0.84rem;
+	font-weight: 550;
+	line-height: 1.2;
+	padding: 7px 14px;
+	border-radius: 7px;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+	white-space: nowrap;
+}
+
+.learnflow-subnav-btn:hover {
+	color: var(--lf-text);
+	background-color: var(--background-modifier-hover);
+}
+
+.learnflow-subnav-btn.is-active {
+	color: var(--lf-accent);
+	background-color: var(--lf-soft-accent);
+	border-color: color-mix(in srgb, var(--lf-accent) 26%, transparent);
+	font-weight: 600;
+}
+
+.learnflow-visuals-slot {
+	margin-bottom: 18px;
+}
+
+.learnflow-visuals-slot:empty {
+	display: none;
+	margin-bottom: 0;
 }
 
 .learnflow-nav-item {
@@ -349,7 +381,7 @@
 .learnflow-dashboard .learnflow-btn:hover:not(:disabled),
 .learnflow-modal button:hover:not(:disabled),
 .learnflow-topic-modal .learnflow-btn:hover:not(:disabled) {
-	background-color: var(--lf-surface-alt);
+	background-color: var(--background-modifier-hover);
 	border-color: var(--lf-border-hover);
 }
 
@@ -371,7 +403,7 @@
 .learnflow-topic-modal .learnflow-btn.mod-cta {
 	background-color: var(--lf-accent);
 	border-color: var(--lf-accent);
-	color: #FFFFFF;
+	color: var(--text-on-accent, #FFFFFF);
 }
 
 .learnflow-dashboard .learnflow-btn.mod-cta:hover:not(:disabled),
@@ -384,7 +416,7 @@
 .learnflow-modal button.mod-warning {
 	background-color: var(--lf-danger);
 	border-color: var(--lf-danger);
-	color: #FFFFFF;
+	color: var(--text-on-accent, #FFFFFF);
 }
 
 .learnflow-dashboard .learnflow-btn-sm,
@@ -687,7 +719,7 @@
 .learnflow-filter-pill.is-active {
 	background-color: var(--lf-accent);
 	border-color: var(--lf-accent);
-	color: #FFFFFF;
+	color: var(--text-on-accent, #FFFFFF);
 }
 
 .learnflow-filter-count {
@@ -1216,11 +1248,17 @@
 .learnflow-topic-card {
 	background-color: var(--lf-card);
 	border: 1px solid var(--lf-border);
-	border-radius: 10px;
-	padding: 16px;
+	border-radius: 9px;
+	padding: 13px 14px;
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 10px;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.learnflow-topic-card:hover {
+	background-color: var(--background-modifier-hover);
+	border-color: var(--lf-border-hover);
 }
 
 .learnflow-topic-top {
@@ -2063,6 +2101,123 @@
 	color: var(--lf-muted);
 }
 
+/* Feature 1: Syllabus PDF Upload & Review */
+.learnflow-hidden-file-input {
+	display: none;
+}
+
+.learnflow-empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 4px;
+}
+
+.learnflow-pdf-dropzone {
+	border: 1.5px dashed var(--lf-border-hover);
+	border-radius: 10px;
+	background-color: var(--lf-surface-alt);
+	padding: 28px 18px;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+}
+
+.learnflow-pdf-file-bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border-radius: 10px;
+	background-color: var(--lf-surface-alt);
+	border: 1px solid var(--lf-border);
+}
+
+.learnflow-pdf-file-info {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	flex: 1 1 220px;
+}
+
+.learnflow-pdf-file-meta {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.learnflow-pdf-file-name {
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--lf-text);
+	overflow-wrap: anywhere;
+}
+
+.learnflow-pdf-progress-box {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.learnflow-syllabus-textarea {
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 200px;
+	margin-top: 10px;
+	resize: vertical;
+	line-height: 1.5;
+	font-size: 0.85rem;
+}
+
+.learnflow-syllabus-stats {
+	margin-top: 6px;
+	font-size: 0.78rem;
+}
+
+.learnflow-syllabus-mode-bar {
+	margin-bottom: 12px;
+}
+
+.learnflow-syllabus-warning {
+	margin: 10px 0 0 0;
+	padding: 9px 12px;
+	border-radius: 8px;
+	font-size: 0.84rem;
+	background-color: rgba(217, 154, 66, 0.14);
+	color: var(--lf-warning);
+}
+
+.learnflow-syllabus-error-gap {
+	margin-top: 12px;
+}
+
+.learnflow-syllabus-analyzing {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 14px;
+	padding: 12px 14px;
+	border-radius: 10px;
+	background-color: var(--lf-soft-purple);
+	color: var(--lf-accent);
+	font-size: 0.86rem;
+	font-weight: 500;
+}
+
+.learnflow-syllabus-footer {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
 /* ==========================================================================
    Responsive Design: Laptop, Tablet, Mobile & Small Mobile
    ========================================================================== */
@@ -2237,7 +2392,8 @@
 	.learnflow-dashboard .learnflow-btn,
 	.learnflow-modal button,
 	.learnflow-topic-modal .learnflow-btn,
-	.learnflow-nav-item {
+	.learnflow-nav-item,
+	.learnflow-subnav-btn {
 		min-height: 40px;
 	}
 
@@ -2263,4 +2419,1461 @@
 	.learnflow-modal-actions button {
 		width: 100%;
 	}
+}
+
+/* ==========================================================================
+   Context-Aware Right Side Panel (Step 5)
+   ========================================================================== */
+
+.learnflow-sidepanel {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 14px 12px 20px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	box-sizing: border-box;
+	overflow-x: hidden;
+}
+
+.learnflow-sp-header {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.learnflow-sp-mode-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	align-self: flex-start;
+	padding: 3px 8px;
+	border-radius: 999px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+
+.learnflow-sp-mode-icon svg {
+	width: 12px;
+	height: 12px;
+	display: block;
+}
+
+.learnflow-sp-breadcrumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	color: var(--text-muted);
+	line-height: 1.35;
+}
+
+.learnflow-sp-breadcrumb-item {
+	overflow-wrap: anywhere;
+}
+
+.learnflow-sp-breadcrumb-sep {
+	opacity: 0.6;
+}
+
+.learnflow-sp-title {
+	margin: 2px 0 0;
+	font-size: 17px;
+	font-weight: 650;
+	line-height: 1.3;
+	color: var(--text-normal);
+	overflow-wrap: anywhere;
+}
+
+.learnflow-sp-muted {
+	margin: 0;
+	font-size: 12px;
+	color: var(--text-muted);
+	line-height: 1.4;
+}
+
+.learnflow-sp-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+}
+
+.learnflow-sp-progress-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.learnflow-sp-progress-pct {
+	font-size: 13px;
+	font-weight: 650;
+	color: var(--interactive-accent);
+}
+
+.learnflow-sp-progress-track {
+	width: 100%;
+	height: 7px;
+	border-radius: 999px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	overflow: hidden;
+}
+
+.learnflow-sp-progress-fill {
+	height: 100%;
+	border-radius: 999px;
+	background: var(--interactive-accent);
+	transition: width 0.2s ease;
+}
+
+.learnflow-sp-status-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-top: 2px;
+}
+
+.learnflow-sp-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.learnflow-sp-select {
+	min-width: 0;
+	max-width: 100%;
+	flex: 1 1 auto;
+	font-size: 12.5px;
+}
+
+.learnflow-sp-section-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.learnflow-sp-section-title {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 650;
+	color: var(--text-normal);
+}
+
+.learnflow-sp-count-pill {
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.learnflow-sp-checklist {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.learnflow-sp-check-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 5px 6px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 12.5px;
+	line-height: 1.4;
+	color: var(--text-normal);
+	transition: background-color 0.15s ease;
+}
+
+.learnflow-sp-check-item:hover {
+	background: var(--background-primary);
+}
+
+.learnflow-sp-checkbox {
+	margin: 2px 0 0;
+	flex-shrink: 0;
+	cursor: pointer;
+	accent-color: var(--interactive-accent);
+}
+
+.learnflow-sp-check-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.learnflow-sp-check-item.is-checked .learnflow-sp-check-text {
+	color: var(--text-muted);
+	text-decoration: line-through;
+}
+
+.learnflow-sp-session-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.learnflow-sp-session-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 9px 10px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+}
+
+.learnflow-sp-session-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.learnflow-sp-session-time {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	font-weight: 650;
+	color: var(--text-normal);
+}
+
+.learnflow-sp-duration-pill {
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	font-size: 10.5px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.learnflow-sp-session-topic {
+	font-size: 12.5px;
+	font-weight: 550;
+	color: var(--text-normal);
+	overflow-wrap: anywhere;
+}
+
+.learnflow-sp-session-goal {
+	font-size: 11.5px;
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+
+.learnflow-sp-session-item.is-completed .learnflow-sp-session-topic,
+.learnflow-sp-session-item.is-completed .learnflow-sp-session-time {
+	color: var(--text-muted);
+	text-decoration: line-through;
+}
+
+.learnflow-sp-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 10px;
+	padding: 20px 12px;
+	background: var(--background-secondary);
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: 10px;
+}
+
+.learnflow-sp-empty-icon svg {
+	width: 22px;
+	height: 22px;
+	color: var(--text-muted);
+	display: block;
+}
+
+.learnflow-sp-actions,
+.learnflow-sp-footer {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.learnflow-sp-footer {
+	margin-top: 4px;
+}
+
+.learnflow-sp-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+	padding: 7px 10px;
+	border-radius: 7px;
+	font-size: 12.5px;
+	font-weight: 550;
+	cursor: pointer;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.learnflow-sp-btn:hover {
+	background: var(--background-primary);
+}
+
+.learnflow-sp-btn.mod-cta {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.learnflow-sp-btn.mod-cta:hover {
+	opacity: 0.92;
+}
+
+.learnflow-sp-btn-icon svg {
+	width: 14px;
+	height: 14px;
+	display: block;
+}
+
+/* ==========================================================================
+   Study Activity Heatmap, Streaks, Progress Ring & Weekly Mini Bar Chart
+   (Step 7 — Obsidian Native CSS Variables Only)
+   ========================================================================== */
+
+.learnflow-visuals-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+	gap: 14px;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.learnflow-visual-card {
+	background-color: var(--lf-card);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 12px;
+	padding: 15px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.learnflow-visual-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+}
+
+.learnflow-visual-title-group {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+
+.learnflow-visual-sub {
+	font-size: 0.78rem;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.learnflow-streak-pills {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.learnflow-streak-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 0.76rem;
+	font-weight: 600;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.learnflow-streak-pill.is-active {
+	background-color: color-mix(in srgb, var(--color-orange, var(--interactive-accent)) 14%, transparent);
+	border-color: color-mix(in srgb, var(--color-orange, var(--interactive-accent)) 35%, transparent);
+	color: var(--text-normal);
+}
+
+.learnflow-streak-icon svg {
+	width: 12px;
+	height: 12px;
+	color: var(--color-orange, var(--interactive-accent));
+	display: block;
+}
+
+.learnflow-heatmap-scroll {
+	width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-bottom: 4px;
+	-webkit-overflow-scrolling: touch;
+}
+
+.learnflow-heatmap-grid {
+	display: grid;
+	grid-template-rows: repeat(7, 13px);
+	grid-auto-flow: column;
+	grid-auto-columns: 13px;
+	gap: 4px;
+	width: max-content;
+	min-width: 100%;
+}
+
+.learnflow-heatmap-cell {
+	width: 13px;
+	height: 13px;
+	border-radius: 3px;
+	background-color: var(--background-modifier-border);
+	box-sizing: border-box;
+	transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.learnflow-heatmap-cell.is-legend {
+	width: 11px;
+	height: 11px;
+	border-radius: 2px;
+}
+
+.learnflow-heatmap-cell.level-0 {
+	background-color: var(--background-modifier-border);
+}
+
+.learnflow-heatmap-cell.level-1 {
+	background-color: color-mix(in srgb, var(--color-green, var(--interactive-accent)) 25%, transparent);
+}
+
+.learnflow-heatmap-cell.level-2 {
+	background-color: color-mix(in srgb, var(--color-green, var(--interactive-accent)) 50%, transparent);
+}
+
+.learnflow-heatmap-cell.level-3 {
+	background-color: color-mix(in srgb, var(--color-green, var(--interactive-accent)) 75%, transparent);
+}
+
+.learnflow-heatmap-cell.level-4 {
+	background-color: color-mix(in srgb, var(--color-green, var(--interactive-accent)) 100%, transparent);
+}
+
+.learnflow-heatmap-cell.is-future {
+	opacity: 0.25;
+}
+
+.learnflow-heatmap-cell.is-today {
+	outline: 1.5px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+.learnflow-heatmap-cell:not(.is-future):not(.is-legend):hover {
+	transform: scale(1.18);
+}
+
+.learnflow-heatmap-legend {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+}
+
+.learnflow-heatmap-legend-text {
+	font-size: 0.72rem;
+	color: var(--text-muted);
+	margin: 0 2px;
+}
+
+/* Weekly Rhythm: SVG Progress Ring + 7-Day Mini Bar Chart */
+.learnflow-rhythm-body {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.learnflow-ring-wrap {
+	position: relative;
+	width: 88px;
+	height: 88px;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.learnflow-progress-ring {
+	transform: rotate(-90deg);
+	display: block;
+}
+
+.learnflow-ring-track {
+	fill: none;
+	stroke: var(--background-modifier-border);
+}
+
+.learnflow-ring-fill {
+	fill: none;
+	stroke: var(--interactive-accent);
+	stroke-linecap: round;
+	transition: stroke-dashoffset 0.3s ease;
+}
+
+.learnflow-ring-center {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+
+.learnflow-ring-value {
+	font-size: 1.05rem;
+	font-weight: 700;
+	color: var(--text-normal);
+	line-height: 1.1;
+}
+
+.learnflow-ring-label {
+	font-size: 0.68rem;
+	font-weight: 600;
+	color: var(--text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-top: 2px;
+}
+
+.learnflow-minibar-chart {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	align-items: end;
+	gap: 6px;
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 92px;
+}
+
+.learnflow-minibar-col {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	height: 100%;
+	min-width: 0;
+}
+
+.learnflow-minibar-track {
+	width: 100%;
+	max-width: 22px;
+	flex: 1 1 auto;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	overflow: hidden;
+	padding: 2px;
+	box-sizing: border-box;
+}
+
+.learnflow-minibar-fill {
+	width: 100%;
+	border-radius: 4px;
+	background-color: var(--background-modifier-border);
+	transition: height 0.25s ease;
+}
+
+.learnflow-minibar-fill.is-active {
+	background-color: var(--interactive-accent);
+}
+
+.learnflow-minibar-col.is-today .learnflow-minibar-fill.is-active {
+	background-color: var(--color-green, var(--interactive-accent));
+}
+
+.learnflow-minibar-label {
+	font-size: 0.68rem;
+	font-weight: 500;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.learnflow-minibar-col.is-today .learnflow-minibar-label {
+	color: var(--text-normal);
+	font-weight: 700;
+}
+
+@container learnflow-shell (max-width: 920px) {
+	.learnflow-visuals-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@container learnflow-dashboard (max-width: 480px) {
+	.learnflow-rhythm-body {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.learnflow-ring-wrap {
+		align-self: center;
+	}
+}
+
+/* ==========================================================================
+   Generate Learning Plan Choice Modal (Goal AI vs. Syllabus PDF AI)
+   ========================================================================== */
+
+.learnflow-gen-modal {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.learnflow-gen-title {
+	margin: 0;
+}
+
+.learnflow-gen-subtitle {
+	margin: -8px 0 0;
+	font-size: 0.9rem;
+	color: var(--lf-muted);
+	overflow-wrap: anywhere;
+}
+
+.learnflow-gen-modes {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.learnflow-gen-mode-card {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	text-align: left;
+	gap: 6px;
+	padding: 13px 14px;
+	border-radius: 10px;
+	background-color: var(--lf-card);
+	border: 1px solid var(--lf-border);
+	color: var(--lf-text);
+	cursor: pointer;
+	height: auto;
+	white-space: normal;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.learnflow-gen-mode-card:hover {
+	background-color: var(--background-modifier-hover);
+	border-color: var(--lf-border-hover);
+}
+
+.learnflow-gen-mode-card.is-selected {
+	background-color: var(--lf-soft-accent);
+	border-color: var(--lf-accent);
+	box-shadow: inset 0 0 0 1px var(--lf-accent);
+}
+
+.learnflow-gen-mode-top {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	width: 100%;
+}
+
+.learnflow-gen-mode-icon svg {
+	width: 15px;
+	height: 15px;
+	color: var(--lf-accent);
+	display: block;
+}
+
+.learnflow-gen-mode-title {
+	font-size: 0.88rem;
+	font-weight: 650;
+	color: var(--lf-text);
+	line-height: 1.25;
+}
+
+.learnflow-gen-mode-desc {
+	margin: 0;
+	font-size: 0.78rem;
+	line-height: 1.4;
+	color: var(--lf-muted);
+	font-weight: 400;
+}
+
+.learnflow-gen-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px;
+	border-radius: 10px;
+	background-color: var(--lf-card);
+	border: 1px solid var(--lf-border);
+}
+
+.learnflow-gen-label {
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: var(--lf-text);
+}
+
+.learnflow-gen-textarea {
+	width: 100%;
+	min-height: 76px;
+	resize: vertical;
+	padding: 8px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--lf-border);
+	background-color: var(--lf-input-bg);
+	color: var(--lf-text);
+	font-size: 0.85rem;
+	line-height: 1.45;
+	box-sizing: border-box;
+}
+
+.learnflow-gen-textarea:focus {
+	outline: none;
+	border-color: var(--lf-accent);
+}
+
+.learnflow-gen-pdf-picker {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.learnflow-gen-hint {
+	margin: 0;
+	font-size: 0.78rem;
+	color: var(--lf-muted);
+}
+
+.learnflow-gen-pdf-preview {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 9px 11px;
+	border-radius: 8px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--lf-border);
+}
+
+.learnflow-gen-pdf-info {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.learnflow-gen-pdf-text {
+	min-width: 0;
+}
+
+.learnflow-gen-pdf-name {
+	font-size: 0.83rem;
+	font-weight: 600;
+	color: var(--lf-text);
+	overflow-wrap: anywhere;
+}
+
+.learnflow-gen-error {
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: 8px;
+	font-size: 0.8rem;
+	color: var(--lf-danger);
+	background-color: color-mix(in srgb, var(--lf-danger) 10%, transparent);
+	border: 1px solid color-mix(in srgb, var(--lf-danger) 30%, transparent);
+}
+
+@media (max-width: 520px) {
+	.learnflow-gen-modes {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ==========================================================================
+   Step 8: Day Planner Hourly Timeline, Drag & Drop, Tour Mode & Auto-Cascade
+   (Obsidian Native CSS Variables Only)
+   ========================================================================== */
+
+.learnflow-cal-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 14px;
+	padding: 10px 12px;
+	margin-bottom: 10px;
+	background-color: var(--lf-card);
+	border: 1px solid var(--lf-border);
+	border-radius: 10px;
+}
+
+.learnflow-cal-view-switcher {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 8px;
+	background-color: var(--lf-bg);
+	border: 1px solid var(--lf-border);
+}
+
+.learnflow-cal-view-switcher .learnflow-subnav-btn {
+	padding: 5px 11px;
+	font-size: 0.8rem;
+}
+
+.learnflow-cal-nav-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.learnflow-cal-shift-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+/* Selected Day Control Strip (Tour Mode & Leave Day Capacity Override) */
+.learnflow-day-control-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	padding: 10px 14px;
+	margin-bottom: 12px;
+	background-color: var(--lf-card);
+	border: 1px solid var(--lf-border);
+	border-radius: 10px;
+}
+
+.learnflow-day-strip-info {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.learnflow-day-strip-date {
+	font-size: 0.88rem;
+	font-weight: 650;
+	color: var(--lf-text);
+}
+
+.learnflow-day-strip-proj {
+	font-size: 0.78rem;
+	color: var(--lf-muted);
+}
+
+.learnflow-day-strip-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.learnflow-cap-override-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.learnflow-cap-label {
+	font-size: 0.78rem;
+	font-weight: 500;
+	color: var(--lf-muted);
+}
+
+.learnflow-cap-input {
+	width: 68px;
+	padding: 4px 7px;
+	border-radius: 6px;
+	border: 1px solid var(--lf-border);
+	background-color: var(--lf-input-bg);
+	color: var(--lf-text);
+	font-size: 0.82rem;
+}
+
+.learnflow-cap-input:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* Off-Day & Capacity Badges */
+.learnflow-calendar-cell-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	width: 100%;
+}
+
+.learnflow-cal-offday-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 5px;
+	border-radius: 4px;
+	font-size: 0.62rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	background-color: color-mix(in srgb, var(--lf-warning) 20%, transparent);
+	color: var(--lf-warning);
+	border: 1px solid color-mix(in srgb, var(--lf-warning) 35%, transparent);
+}
+
+.learnflow-cal-cap-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 5px;
+	border-radius: 4px;
+	font-size: 0.64rem;
+	font-weight: 600;
+	background-color: var(--lf-soft-accent);
+	color: var(--lf-accent);
+}
+
+.learnflow-status-pill.is-offday {
+	background-color: color-mix(in srgb, var(--lf-warning) 18%, transparent);
+	color: var(--lf-warning);
+	border: 1px solid color-mix(in srgb, var(--lf-warning) 35%, transparent);
+}
+
+.learnflow-cal-dot.is-offday {
+	background-color: var(--lf-warning);
+}
+
+.learnflow-pinned-chip {
+	background-color: var(--lf-soft-accent) !important;
+	color: var(--lf-accent) !important;
+	border-color: color-mix(in srgb, var(--lf-accent) 30%, transparent) !important;
+}
+
+/* Off-day hatching / tint */
+.learnflow-calendar-day.is-offday,
+.learnflow-timeline-col-head.is-offday,
+.learnflow-timeline-allday-cell.is-offday,
+.learnflow-timeline-day-col.is-offday {
+	background-image: repeating-linear-gradient(
+		-45deg,
+		transparent,
+		transparent 6px,
+		color-mix(in srgb, var(--lf-warning) 8%, transparent) 6px,
+		color-mix(in srgb, var(--lf-warning) 8%, transparent) 12px
+	);
+}
+
+/* Drag & Drop Feedback */
+.is-dragging {
+	opacity: 0.45;
+	cursor: grabbing !important;
+}
+
+.learnflow-calendar-day.is-drop-target,
+.learnflow-timeline-allday-cell.is-drop-target,
+.learnflow-timeline-hour-slot.is-drop-target {
+	background-color: var(--lf-soft-accent) !important;
+	outline: 2px dashed var(--lf-accent);
+	outline-offset: -2px;
+}
+
+.learnflow-calendar-task-preview.is-pinned {
+	border-left: 3px solid var(--lf-accent);
+}
+
+.learnflow-calendar-task-preview[draggable="true"],
+.learnflow-calendar-block-summary[draggable="true"],
+.learnflow-timeline-topic-chip[draggable="true"],
+.learnflow-timeline-block[draggable="true"] {
+	cursor: grab;
+}
+
+/* Hourly Timeline Shell (Week & Day Views) */
+.learnflow-timeline-shell {
+	width: 100%;
+	overflow-x: auto;
+	overflow-y: auto;
+	max-height: 620px;
+	background-color: var(--lf-card);
+	border: 1px solid var(--lf-border);
+	border-radius: 12px;
+	margin-bottom: 18px;
+}
+
+.learnflow-timeline-inner {
+	display: flex;
+	flex-direction: column;
+	min-width: 100%;
+}
+
+.learnflow-timeline-shell.is-week-mode .learnflow-timeline-inner {
+	min-width: 780px;
+}
+
+.learnflow-timeline-header-row {
+	display: grid;
+	grid-template-columns: 58px repeat(var(--lf-timeline-cols, 7), minmax(0, 1fr));
+	border-bottom: 1px solid var(--lf-border);
+	background-color: var(--lf-card);
+	position: sticky;
+	top: 0;
+	z-index: 6;
+}
+
+.learnflow-timeline-gutter-head,
+.learnflow-timeline-gutter-allday {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.72rem;
+	font-weight: 600;
+	color: var(--lf-muted);
+	border-right: 1px solid var(--lf-border);
+	padding: 6px 4px;
+}
+
+.learnflow-timeline-col-head {
+	appearance: none;
+	border: 0;
+	border-right: 1px solid var(--lf-border);
+	background: transparent;
+	color: var(--lf-text);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 8px 4px;
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+
+.learnflow-timeline-col-head:last-child {
+	border-right: 0;
+}
+
+.learnflow-timeline-col-head:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.learnflow-timeline-col-head.is-selected {
+	background-color: var(--lf-soft-accent);
+}
+
+.learnflow-timeline-weekday {
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: var(--lf-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.learnflow-timeline-daynum {
+	font-size: 0.96rem;
+	font-weight: 700;
+	color: var(--lf-text);
+	width: 26px;
+	height: 26px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 999px;
+}
+
+.learnflow-timeline-col-head.is-today .learnflow-timeline-daynum {
+	background-color: var(--lf-accent);
+	color: var(--text-on-accent, #FFFFFF);
+}
+
+/* All-Day / Planned Topics Strip */
+.learnflow-timeline-allday-row {
+	display: grid;
+	grid-template-columns: 58px repeat(var(--lf-timeline-cols, 7), minmax(0, 1fr));
+	border-bottom: 1px solid var(--lf-border);
+	background-color: var(--lf-bg);
+}
+
+.learnflow-timeline-allday-cell {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px;
+	border-right: 1px solid var(--lf-border);
+	min-height: 40px;
+	min-width: 0;
+}
+
+.learnflow-timeline-allday-cell:last-child {
+	border-right: 0;
+}
+
+.learnflow-timeline-allday-empty {
+	font-size: 0.72rem;
+	color: var(--lf-muted);
+	text-align: center;
+	padding: 4px 0;
+}
+
+.learnflow-timeline-topic-chip {
+	appearance: none;
+	border: 1px solid var(--lf-border);
+	background-color: var(--lf-card);
+	color: var(--lf-text);
+	border-radius: 6px;
+	padding: 3px 6px;
+	font-size: 0.72rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 5px;
+	text-align: left;
+	min-width: 0;
+	transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.learnflow-timeline-topic-chip:hover {
+	background-color: var(--background-modifier-hover);
+	border-color: var(--lf-border-hover);
+}
+
+.learnflow-timeline-topic-chip.is-pinned {
+	border-left: 3px solid var(--lf-accent);
+	background-color: var(--lf-soft-accent);
+}
+
+.learnflow-timeline-chip-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.learnflow-timeline-chip-hrs {
+	font-size: 0.66rem;
+	color: var(--lf-muted);
+	font-weight: 600;
+	flex-shrink: 0;
+}
+
+/* Vertical Hourly Grid Body */
+.learnflow-timeline-body {
+	display: grid;
+	grid-template-columns: 58px repeat(var(--lf-timeline-cols, 7), minmax(0, 1fr));
+	position: relative;
+	background-color: var(--lf-bg);
+}
+
+.learnflow-timeline-axis {
+	border-right: 1px solid var(--lf-border);
+	background-color: var(--lf-card);
+}
+
+.learnflow-timeline-axis-label {
+	display: flex;
+	align-items: flex-start;
+	justify-content: flex-end;
+	padding: 2px 7px 0 0;
+	font-size: 0.7rem;
+	color: var(--lf-muted);
+	box-sizing: border-box;
+	border-bottom: 1px solid color-mix(in srgb, var(--lf-border) 50%, transparent);
+}
+
+.learnflow-timeline-day-col {
+	position: relative;
+	border-right: 1px solid var(--lf-border);
+	min-width: 0;
+}
+
+.learnflow-timeline-day-col:last-child {
+	border-right: 0;
+}
+
+.learnflow-timeline-hour-slot {
+	box-sizing: border-box;
+	border-bottom: 1px solid color-mix(in srgb, var(--lf-border) 60%, transparent);
+	cursor: pointer;
+	transition: background-color 0.12s ease;
+}
+
+.learnflow-timeline-hour-slot:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+/* Positioned Time Blocks */
+.learnflow-timeline-block {
+	position: absolute;
+	left: 4px;
+	right: 4px;
+	padding: 4px 7px;
+	border-radius: 7px;
+	border: 1px solid var(--lf-accent);
+	border-left-width: 3px;
+	background-color: var(--lf-soft-accent);
+	color: var(--lf-text);
+	box-sizing: border-box;
+	overflow: hidden;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+	transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.learnflow-timeline-block:hover {
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+	z-index: 4;
+}
+
+.learnflow-timeline-block.goal-color-0 {
+	border-color: var(--interactive-accent);
+	background-color: color-mix(in srgb, var(--interactive-accent) 16%, var(--lf-card));
+}
+
+.learnflow-timeline-block.goal-color-1 {
+	border-color: var(--color-purple, var(--interactive-accent));
+	background-color: color-mix(in srgb, var(--color-purple, var(--interactive-accent)) 16%, var(--lf-card));
+}
+
+.learnflow-timeline-block.goal-color-2 {
+	border-color: var(--color-blue, var(--interactive-accent));
+	background-color: color-mix(in srgb, var(--color-blue, var(--interactive-accent)) 16%, var(--lf-card));
+}
+
+.learnflow-timeline-block.goal-color-3 {
+	border-color: var(--color-orange, var(--interactive-accent));
+	background-color: color-mix(in srgb, var(--color-orange, var(--interactive-accent)) 16%, var(--lf-card));
+}
+
+.learnflow-timeline-block.goal-color-4 {
+	border-color: var(--color-cyan, var(--interactive-accent));
+	background-color: color-mix(in srgb, var(--color-cyan, var(--interactive-accent)) 16%, var(--lf-card));
+}
+
+.learnflow-timeline-block.is-completed {
+	border-color: var(--lf-success);
+	background-color: color-mix(in srgb, var(--lf-success) 14%, var(--lf-card));
+	opacity: 0.78;
+}
+
+.learnflow-timeline-block-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+}
+
+.learnflow-timeline-block-time {
+	font-size: 0.68rem;
+	font-weight: 700;
+	color: var(--lf-text);
+	white-space: nowrap;
+}
+
+.learnflow-timeline-postpone-btn {
+	appearance: none;
+	border: 1px solid var(--lf-border);
+	background-color: var(--lf-card);
+	color: var(--lf-muted);
+	border-radius: 4px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.learnflow-timeline-postpone-btn:hover {
+	color: var(--lf-text);
+	border-color: var(--lf-accent);
+	background-color: var(--background-modifier-hover);
+}
+
+.learnflow-timeline-postpone-icon svg {
+	width: 11px;
+	height: 11px;
+	display: block;
+}
+
+.learnflow-timeline-block-title {
+	font-size: 0.76rem;
+	font-weight: 600;
+	color: var(--lf-text);
+	line-height: 1.25;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.learnflow-timeline-block.is-completed .learnflow-timeline-block-title {
+	text-decoration: line-through;
+	color: var(--lf-muted);
+}
+
+.learnflow-timeline-block-goal {
+	font-size: 0.68rem;
+	color: var(--lf-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Current Time Indicator Line */
+.learnflow-current-time-line {
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background-color: var(--lf-danger);
+	z-index: 5;
+	pointer-events: none;
+}
+
+.learnflow-current-time-dot {
+	position: absolute;
+	left: -4px;
+	top: -3px;
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background-color: var(--lf-danger);
+}
+
+@container learnflow-shell (max-width: 720px) {
+	.learnflow-cal-toolbar,
+	.learnflow-day-control-strip {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.learnflow-cal-nav-group,
+	.learnflow-cal-shift-group,
+	.learnflow-day-strip-controls {
+		justify-content: flex-start;
+	}
+}
+
+/* ==========================================================================
+   Step 9: Live Status Bar Widget & Side Panel Polish
+   ========================================================================== */
+
+.learnflow-statusbar-item {
+	cursor: pointer;
+	padding: 0 6px;
+	border-radius: 4px;
+	color: var(--text-muted);
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.learnflow-statusbar-item:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.learnflow-sp-status-strip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.learnflow-sp-streak-pill,
+.learnflow-sp-today-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 650;
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.learnflow-sp-streak-pill.is-active {
+	border-color: color-mix(in srgb, var(--interactive-accent) 40%, transparent);
+	background-color: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+	color: var(--text-normal);
+}
+
+.learnflow-sp-postpone-btn {
+	appearance: none;
+	border: 1px solid var(--background-modifier-border);
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+	border-radius: 6px;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	margin-left: auto;
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.learnflow-sp-postpone-btn:hover {
+	background-color: var(--background-modifier-hover);
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
+}
+
+.learnflow-sp-postpone-icon svg {
+	width: 12px;
+	height: 12px;
+	display: block;
 }

@@ -51,6 +51,11 @@ export function removeNoteLinkFromList(
 	return (links ?? []).filter((item) => item !== notePath);
 }
 
+export function escapeYamlString(value: string): string {
+	const normalized = value.replace(/\r?\n/g, " ");
+	return `"${normalized.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
 export interface LearningNoteTemplateParams {
 	goal: LearningGoal;
 	module: LearningModule;
@@ -62,8 +67,21 @@ export function buildLearningNoteContent(
 	params: LearningNoteTemplateParams
 ): string {
 	const { goal, module, topic, prerequisiteTitles } = params;
+	const status = topic.status ?? "Not Started";
 
 	const lines: string[] = [
+		"---",
+		`learnflow_goal_id: ${escapeYamlString(goal.id)}`,
+		`learnflow_topic_id: ${escapeYamlString(topic.id)}`,
+		`goal: ${escapeYamlString(goal.name)}`,
+		`module: ${escapeYamlString(module.title)}`,
+		`status: ${escapeYamlString(status)}`,
+		`importance: ${escapeYamlString(topic.importance)}`,
+		`difficulty: ${escapeYamlString(topic.difficulty)}`,
+		`estimated_hours: ${topic.estimatedHours}`,
+		"tags: [learnflow-note]",
+		"---",
+		"",
 		`# ${topic.title}`,
 		"",
 		`- **Learning Goal:** ${goal.name}`,

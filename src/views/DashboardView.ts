@@ -1,35 +1,46 @@
-import { ItemView, WorkspaceLeaf, setIcon } from "obsidian";
+import { ItemView, Notice, WorkspaceLeaf, setIcon } from "obsidian";
 import type LearnFlowPlugin from "../main";
+import { extractTextFromPdfBuffer } from "../services/pdfService";
 import { getGoalStats } from "../utils/goalHelpers";
 import { getOverallProgressSummary } from "../utils/progressHelpers";
 import { toDateKey } from "../utils/timeBlockHelpers";
-import { renderCalendarSection } from "./CalendarSection";
-import { GoalFilter, renderGoalsSection } from "./GoalsSection";
-import { renderPlanSection } from "./PlanSection";
+import {
+	CalendarViewMode,
+	renderCalendarSection,
+} from "../components/CalendarSection";
+import { GoalFilter, renderGoalsSection } from "../components/GoalsSection";
+import { renderPlanSection } from "../components/PlanSection";
+import { renderStudyVisualsSection } from "../components/StudyVisualsSection";
+import {
+	SyllabusViewState,
+	createInitialSyllabusState,
+	renderSyllabusSection,
+	validateSyllabusGoalState,
+} from "../components/SyllabusSection";
 import {
 	renderLinkedNotesSection,
-	renderProgressTrackingSection,
 	renderTimeBlocksSection,
-} from "./WorkspaceSections";
+} from "../components/WorkspaceSections";
 
 export const VIEW_TYPE_LEARNFLOW_DASHBOARD = "learnflow-dashboard-view";
 
-export type DashboardTab =
-	| "overview"
-	| "goals"
-	| "plan"
-	| "calendar"
-	| "timeblocks"
-	| "notes"
-	| "progress";
+export type DashboardTab = "today" | "goals" | "calendar";
+export type GoalsSubView = "list" | "plan" | "notes";
+export type CalendarSubView = "calendar" | "timeblocks";
+
+type InternalGoalsSubView = GoalsSubView | "syllabus";
 
 export class DashboardView extends ItemView {
 	plugin: LearnFlowPlugin;
-	private activeTab: DashboardTab = "overview";
+	private activeTab: DashboardTab = "today";
+	private goalsSubView: InternalGoalsSubView = "list";
+	private calendarSubView: CalendarSubView = "calendar";
 	private goalFilter: GoalFilter = "All";
 	private selectedPlanGoalId: string | null = null;
 	private collapsedModules: Set<string> = new Set();
 	private calendarDate: Date = new Date();
+	private calendarViewMode: CalendarViewMode = "month";
+	private syllabusState: SyllabusViewState | null = null;
 
 	constructor(leaf: WorkspaceLeaf, plugin: LearnFlowPlugin) {
 		super(leaf);
@@ -45,7 +56,7 @@ export class DashboardView extends ItemView {
 	}
 
 	getIcon(): string {
-		return "graduation-cap";
+		return "learnflow-brand";
 	}
 
 	async onOpen(): Promise<void> {
@@ -63,9 +74,29 @@ export class DashboardView extends ItemView {
 		this.render();
 	}
 
+	openGoalsSubView(subView: GoalsSubView): void {
+		this.activeTab = "goals";
+		this.goalsSubView = subView;
+		this.render();
+	}
+
+	openCalendarSubView(subView: CalendarSubView): void {
+		this.activeTab = "calendar";
+		this.calendarSubView = subView;
+		this.render();
+	}
+
 	openPlanForGoal(goalId: string): void {
 		this.selectedPlanGoalId = goalId;
-		this.activeTab = "plan";
+		this.activeTab = "goals";
+		this.goalsSubView = "plan";
+		this.render();
+	}
+
+	openSyllabusUpload(goalId?: string): void {
+		this.syllabusState = createInitialSyllabusState(this.plugin, goalId);
+		this.activeTab = "goals";
+		this.goalsSubView = "syllabus";
 		this.render();
 	}
 
@@ -84,6 +115,92 @@ export class DashboardView extends ItemView {
 		this.renderHeader(wrapper);
 
 		if (this.activeTab === "goals") {
+			this.renderSubNav(
+				wrapper,
+				[
+					{ key: "list", label: "All Goals" },
+					{ key: "plan", label: "Learning Plan" },
+					{ key: "notes", label: "Linked Notes" },
+				],
+				this.goalsSubView === "syllabus" ? "plan" : this.goalsSubView,
+				(key) => this.openGoalsSubView(key as GoalsSubView),
+				"Goals and plans sections"
+			);
+
+			if (this.goalsSubView === "plan") {
+				renderPlanSection(
+					wrapper,
+					this.plugin,
+					this.selectedPlanGoalId,
+					this.collapsedModules,
+					{
+						onSelectGoal: (goalId) => {
+							this.selectedPlanGoalId = goalId;
+							this.render();
+						},
+						onBackToGoals: () => {
+							this.openGoalsSubView("list");
+						},
+						onToggleModule: (moduleKey) => {
+							if (this.collapsedModules.has(moduleKey)) {
+								this.collapsedModules.delete(moduleKey);
+							} else {
+								this.collapsedModules.add(moduleKey);
+							}
+							this.render();
+						},
+						onExpandAll: (moduleKeys) => {
+							for (const key of moduleKeys) {
+								this.collapsedModules.delete(key);
+							}
+							this.render();
+						},
+						onCollapseAll: (moduleKeys) => {
+							for (const key of moduleKeys) {
+								this.collapsedModules.add(key);
+							}
+							this.render();
+						},
+					}
+				);
+				return;
+			}
+
+			if (this.goalsSubView === "notes") {
+				renderLinkedNotesSection(wrapper, this.plugin, () =>
+					this.openGoalsSubView("plan")
+				);
+				return;
+			}
+
+			if (this.goalsSubView === "syllabus") {
+				if (!this.syllabusState) {
+					this.syllabusState = createInitialSyllabusState(
+						this.plugin,
+						this.selectedPlanGoalId
+					);
+				}
+				const currentState = this.syllabusState;
+				renderSyllabusSection(wrapper, this.plugin, currentState, {
+					onBack: () => this.openGoalsSubView("plan"),
+					onStateChange: () => this.render(),
+					onRemoveFile: () => {
+						this.syllabusState = createInitialSyllabusState(
+							this.plugin,
+							currentState.selectedGoalId || this.selectedPlanGoalId
+						);
+						this.render();
+					},
+					onFileSelected: (file) => {
+						void this.handleSyllabusFileSelected(file, currentState);
+					},
+					onGeneratePlan: () => {
+						void this.handleSyllabusPlanGeneration(currentState);
+					},
+				});
+				return;
+			}
+
 			renderGoalsSection(
 				wrapper,
 				this.plugin,
@@ -97,81 +214,81 @@ export class DashboardView extends ItemView {
 		}
 
 		if (this.activeTab === "calendar") {
-			renderCalendarSection(wrapper, this.plugin, this.calendarDate, (date) => {
-				this.calendarDate = date;
-				this.render();
-			});
-			return;
-		}
-
-		if (this.activeTab === "timeblocks") {
-			renderTimeBlocksSection(wrapper, this.plugin, () =>
-				this.setActiveTab("calendar")
+			this.renderSubNav(
+				wrapper,
+				[
+					{ key: "calendar", label: "Calendar" },
+					{ key: "timeblocks", label: "All Time Blocks" },
+				],
+				this.calendarSubView,
+				(key) => this.openCalendarSubView(key as CalendarSubView),
+				"Calendar and schedule sections"
 			);
-			return;
-		}
 
-		if (this.activeTab === "notes") {
-			renderLinkedNotesSection(wrapper, this.plugin, () =>
-				this.setActiveTab("plan")
-			);
-			return;
-		}
+			if (this.calendarSubView === "timeblocks") {
+				renderTimeBlocksSection(wrapper, this.plugin, () =>
+					this.openCalendarSubView("calendar")
+				);
+				return;
+			}
 
-		if (this.activeTab === "progress") {
-			renderProgressTrackingSection(wrapper, this.plugin, (goalId) =>
-				this.openPlanForGoal(goalId)
-			);
-			return;
-		}
-
-		if (this.activeTab === "plan") {
-			renderPlanSection(
+			renderCalendarSection(
 				wrapper,
 				this.plugin,
-				this.selectedPlanGoalId,
-				this.collapsedModules,
-				{
-					onSelectGoal: (goalId) => {
-						this.selectedPlanGoalId = goalId;
-						this.render();
-					},
-					onBackToGoals: () => {
-						this.setActiveTab("goals");
-					},
-					onToggleModule: (moduleKey) => {
-						if (this.collapsedModules.has(moduleKey)) {
-							this.collapsedModules.delete(moduleKey);
-						} else {
-							this.collapsedModules.add(moduleKey);
-						}
-						this.render();
-					},
-					onExpandAll: (moduleKeys) => {
-						for (const key of moduleKeys) {
-							this.collapsedModules.delete(key);
-						}
-						this.render();
-					},
-					onCollapseAll: (moduleKeys) => {
-						for (const key of moduleKeys) {
-							this.collapsedModules.add(key);
-						}
-						this.render();
-					},
+				this.calendarDate,
+				(date) => {
+					this.calendarDate = date;
+					this.render();
+				},
+				this.calendarViewMode,
+				(mode) => {
+					this.calendarViewMode = mode;
+					this.render();
 				}
 			);
 			return;
 		}
 
+		const visualsSlot = wrapper.createDiv({
+			cls: "learnflow-visuals-slot",
+			attr: { id: "learnflow-visuals-slot" },
+		});
+		renderStudyVisualsSection(visualsSlot, this.plugin);
 		this.renderSummaryCards(wrapper);
 		this.renderProgressAndActivitySection(wrapper);
 		this.renderWelcomeSection(wrapper);
 	}
 
+	private renderSubNav(
+		parent: HTMLElement,
+		items: Array<{ key: string; label: string }>,
+		activeKey: string,
+		onSelect: (key: string) => void,
+		ariaLabel: string
+	): void {
+		const bar = parent.createDiv({
+			cls: "learnflow-subnav",
+			attr: { role: "tablist", "aria-label": ariaLabel },
+		});
+		for (const item of items) {
+			const isActive = item.key === activeKey;
+			const btn = bar.createEl("button", {
+				text: item.label,
+				cls: isActive
+					? "learnflow-subnav-btn is-active"
+					: "learnflow-subnav-btn",
+				attr: {
+					type: "button",
+					role: "tab",
+					"aria-selected": String(isActive),
+				},
+			});
+			btn.addEventListener("click", () => onSelect(item.key));
+		}
+	}
+
 	private renderSidebar(parent: HTMLElement): void {
 		const stats = getGoalStats(this.plugin.data.goals);
-		const planCount = Object.keys(this.plugin.data.plans).length;
 		const blockCount = this.plugin.data.timeBlocks.length;
 
 		const sidebar = parent.createEl("aside", {
@@ -221,28 +338,19 @@ export class DashboardView extends ItemView {
 			icon: string;
 			badge?: string;
 		}> = [
-			{ tab: "overview", label: "Dashboard", icon: "layout-dashboard" },
+			{ tab: "today", label: "Today", icon: "layout-dashboard" },
 			{
 				tab: "goals",
-				label: "Learning Goals",
+				label: "Goals & Plans",
 				icon: "target",
 				badge: String(stats.total),
 			},
 			{
-				tab: "plan",
-				label: "Learning Plans",
-				icon: "sparkles",
-				badge: String(planCount),
-			},
-			{ tab: "calendar", label: "Learning Calendar", icon: "calendar-days" },
-			{
-				tab: "timeblocks",
-				label: "Time Blocks",
-				icon: "clock",
+				tab: "calendar",
+				label: "Calendar & Schedule",
+				icon: "calendar-days",
 				badge: String(blockCount),
 			},
-			{ tab: "notes", label: "Linked Notes", icon: "file-text" },
-			{ tab: "progress", label: "Progress Tracking", icon: "trending-up" },
 		];
 
 		for (const item of navItems) {
@@ -296,7 +404,7 @@ export class DashboardView extends ItemView {
 
 		titleGroup.createEl("h1", {
 			text:
-				this.activeTab === "overview"
+				this.activeTab === "today"
 					? "Welcome back to LearnFlow"
 					: this.getTabHeading(this.activeTab),
 			cls: "learnflow-title",
@@ -336,24 +444,30 @@ export class DashboardView extends ItemView {
 		setIcon(refreshIcon, "refresh-cw");
 		refreshBtn.createSpan({ text: "Refresh" });
 		refreshBtn.addEventListener("click", () => this.render());
+
+		const sidePanelBtn = actions.createEl("button", {
+			cls: "learnflow-btn",
+			attr: {
+				type: "button",
+				"aria-label": "Open LearnFlow Study Side Panel",
+			},
+		});
+		const sidePanelIcon = sidePanelBtn.createSpan({ cls: "learnflow-btn-icon" });
+		setIcon(sidePanelIcon, "panel-right");
+		sidePanelBtn.createSpan({ text: "Side Panel" });
+		sidePanelBtn.addEventListener("click", () => {
+			void this.plugin.activateSidePanelView();
+		});
 	}
 
 	private getTabHeading(tab: DashboardTab): string {
 		switch (tab) {
 			case "goals":
-				return "Learning Goals";
-			case "plan":
-				return "Learning Plans";
+				return "Goals & Plans";
 			case "calendar":
-				return "Learning Calendar";
-			case "timeblocks":
-				return "Study Time Blocks";
-			case "notes":
-				return "Linked Learning Notes";
-			case "progress":
-				return "Progress Tracking";
+				return "Calendar & Schedule";
 			default:
-				return "LearnFlow AI";
+				return "Today";
 		}
 	}
 
@@ -374,7 +488,7 @@ export class DashboardView extends ItemView {
 			String(stats.active),
 			`${stats.total} total (${stats.inactive} inactive)`,
 			"target",
-			() => this.setActiveTab("goals")
+			() => this.openGoalsSubView("list")
 		);
 		this.createStatCard(
 			grid,
@@ -382,7 +496,7 @@ export class DashboardView extends ItemView {
 			`${overall.completedTopics} / ${overall.totalTopics}`,
 			`${overall.inProgressTopics} in progress · ${overall.notStartedTopics} not started`,
 			"book-open",
-			() => this.setActiveTab("plan")
+			() => this.openGoalsSubView("plan")
 		);
 		this.createStatCard(
 			grid,
@@ -390,7 +504,7 @@ export class DashboardView extends ItemView {
 			`${overall.todayActivity.completedSessions} / ${overall.todayActivity.totalSessions}`,
 			`${overall.todayActivity.completedHours}h / ${overall.todayActivity.allocatedHours}h completed`,
 			"clock",
-			() => this.setActiveTab("calendar")
+			() => this.openCalendarSubView("calendar")
 		);
 		this.createStatCard(
 			grid,
@@ -398,7 +512,7 @@ export class DashboardView extends ItemView {
 			`${overall.overallPercentage}%`,
 			`${overall.completedTopics} of ${overall.totalTopics} topics completed`,
 			"trending-up",
-			() => this.setActiveTab("progress")
+			() => this.openGoalsSubView("plan")
 		);
 	}
 
@@ -427,7 +541,7 @@ export class DashboardView extends ItemView {
 			cls: "learnflow-btn learnflow-btn-sm",
 			attr: { type: "button" },
 		});
-		goalsLinkBtn.addEventListener("click", () => this.setActiveTab("goals"));
+		goalsLinkBtn.addEventListener("click", () => this.openGoalsSubView("list"));
 
 		if (overall.goalProgressList.length === 0) {
 			goalPanel.createEl("p", {
@@ -505,7 +619,7 @@ export class DashboardView extends ItemView {
 			cls: "learnflow-btn learnflow-btn-sm",
 			attr: { type: "button" },
 		});
-		calBtn.addEventListener("click", () => this.setActiveTab("calendar"));
+		calBtn.addEventListener("click", () => this.openCalendarSubView("calendar"));
 
 		// Today's Activity
 		const todayBox = activityPanel.createDiv({ cls: "learnflow-activity-box" });
@@ -714,7 +828,113 @@ export class DashboardView extends ItemView {
 		const cIcon = viewCalBtn.createSpan({ cls: "learnflow-btn-icon" });
 		setIcon(cIcon, "calendar-days");
 		viewCalBtn.createSpan({ text: "Open Calendar" });
-		viewCalBtn.addEventListener("click", () => this.setActiveTab("calendar"));
+		viewCalBtn.addEventListener("click", () => this.openCalendarSubView("calendar"));
+
+		const uploadPdfQuickBtn = quickActions.createEl("button", {
+			cls: "learnflow-btn",
+			attr: { type: "button" },
+		});
+		const pIcon = uploadPdfQuickBtn.createSpan({ cls: "learnflow-btn-icon" });
+		setIcon(pIcon, "file-up");
+		uploadPdfQuickBtn.createSpan({ text: "Upload Syllabus PDF" });
+		uploadPdfQuickBtn.addEventListener("click", () => {
+			const targetGoal =
+				this.plugin.data.goals.find((g) => g.status === "Active") ??
+				this.plugin.data.goals[0];
+			if (targetGoal) {
+				this.plugin.openGeneratePlanModal(targetGoal, "pdf");
+			} else {
+				this.openSyllabusUpload();
+			}
+		});
+	}
+
+	private async handleSyllabusFileSelected(
+		file: File,
+		state: SyllabusViewState
+	): Promise<void> {
+		state.selectedFileName = file.name;
+		state.selectedFileSize = file.size;
+		state.isExtracting = true;
+		state.extractProgressPage = 0;
+		state.extractProgressTotal = 0;
+		state.extractError = null;
+		state.extracted = null;
+		state.reviewedText = "";
+		state.generateError = null;
+		this.render();
+
+		try {
+			const buffer = await file.arrayBuffer();
+			const extracted = await extractTextFromPdfBuffer(
+				buffer,
+				file.name,
+				file.size,
+				(currentPage, totalPages) => {
+					state.extractProgressPage = currentPage;
+					state.extractProgressTotal = totalPages;
+					this.render();
+				}
+			);
+			state.extracted = extracted;
+			state.reviewedText = extracted.text;
+			if (!state.newGoalName.trim()) {
+				state.newGoalName = file.name.replace(/\.pdf$/i, "").trim().slice(0, 120);
+			}
+		} catch (err: unknown) {
+			state.extractError =
+				err instanceof Error
+					? err.message
+					: "Failed to extract text from the selected PDF.";
+		} finally {
+			state.isExtracting = false;
+			this.render();
+		}
+	}
+
+	private async handleSyllabusPlanGeneration(
+		state: SyllabusViewState
+	): Promise<void> {
+		if (state.isAnalyzing) {
+			return;
+		}
+		const check = validateSyllabusGoalState(state);
+		if (check.error) {
+			state.generateError = check.error;
+			this.render();
+			return;
+		}
+
+		state.isAnalyzing = true;
+		state.generateError = null;
+		this.render();
+
+		try {
+			let targetGoalId = state.selectedGoalId;
+			if (state.goalMode === "new" && check.newGoalInput) {
+				const created = await this.plugin.addGoal(check.newGoalInput);
+				targetGoalId = created.id;
+			}
+
+			await this.plugin.generatePlanFromSyllabus(
+				targetGoalId,
+				state.reviewedText,
+				state.selectedFileName || "syllabus.pdf"
+			);
+
+			this.syllabusState = null;
+			this.openPlanForGoal(targetGoalId);
+		} catch (err: unknown) {
+			const msg =
+				err instanceof Error
+					? err.message
+					: "Failed to generate learning plan from syllabus.";
+			state.generateError = msg;
+			new Notice(msg, 6000);
+		} finally {
+			state.isAnalyzing = false;
+			this.render();
+		}
 	}
 
 	private addStatusItem(

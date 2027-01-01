@@ -1,10 +1,18 @@
 import { requestUrl } from "obsidian";
 import { LearningGoal, LearningPlan } from "../types";
 import { formatDuration } from "../utils/goalHelpers";
+import type { PdfAttachment } from "../utils/pdfHelpers";
 import { parseAndValidatePlanJson } from "../utils/planHelpers";
 
-export const GEMINI_MODEL = "gemini-3.5-flash-lite";
-export const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+export const GEMINI_MODEL = DEFAULT_GEMINI_MODEL;
+
+export function buildGeminiEndpoint(model: string): string {
+	const resolvedModel = model.trim() || DEFAULT_GEMINI_MODEL;
+	return `https://generativelanguage.googleapis.com/v1beta/models/${resolvedModel}:generateContent`;
+}
+
+export const GEMINI_ENDPOINT = buildGeminiEndpoint(DEFAULT_GEMINI_MODEL);
 
 export interface HttpPostRequest {
 	url: string;
@@ -44,7 +52,11 @@ async function defaultObsidianHttpPost(
 	};
 }
 
-export function buildLearningPlanPrompt(goal: LearningGoal): string {
+export function buildLearningPlanPrompt(
+	goal: LearningGoal,
+	pdfFileName?: string,
+	extraInstructions?: string
+): string {
 	const totalDays =
 		goal.durationUnit === "weeks"
 			? goal.durationValue * 7
@@ -52,7 +64,7 @@ export function buildLearningPlanPrompt(goal: LearningGoal): string {
 	const totalAvailableHours = Math.round(totalDays * goal.dailyHours * 10) / 10;
 	const durationLabel = formatDuration(goal.durationValue, goal.durationUnit);
 
-	return [
+	const lines = [
 		"You are an expert curriculum designer and study coach.",
 		"Create a realistic, personalised, well-structured learning plan for the following student goal.",
 		"",
@@ -73,6 +85,75 @@ export function buildLearningPlanPrompt(goal: LearningGoal): string {
 		"8. For each topic, include prerequisites as an array of exact topic titles from this same learning plan that should be understood first. Use an empty array when no prerequisite is needed.",
 		"9. Do not create circular dependencies. Prerequisites must appear earlier in the learning sequence whenever possible.",
 		"10. Provide a concise 1-2 sentence overall summary of the learning plan.",
+	];
+
+	if (pdfFileName) {
+		lines.push(
+			"",
+			`Attached Syllabus PDF: ${pdfFileName}`,
+			"Syllabus Instructions:",
+			`- Extract and organize the modules, topics, and subtopics directly from the attached syllabus PDF ("${pdfFileName}").`,
+			"- Preserve the syllabus coverage and logical sequence, and do not invent unrelated topics absent from the syllabus.",
+			"- Tailor the pacing, difficulty classification, suggested activities, and estimatedHours to the learner's goal settings above."
+		);
+	}
+
+	const trimmedExtra = extraInstructions?.trim();
+	if (trimmedExtra) {
+		lines.push(
+			"",
+			"Extra Focus / Instructions from Learner:",
+			trimmedExtra
+		);
+	}
+
+	return lines.join("\n");
+}
+
+const MAX_SYLLABUS_CHARS = 45000;
+
+export function buildSyllabusLearningPlanPrompt(
+	goal: LearningGoal,
+	syllabusText: string,
+	fileName: string
+): string {
+	const totalDays =
+		goal.durationUnit === "weeks"
+			? goal.durationValue * 7
+			: goal.durationValue;
+	const totalAvailableHours = Math.round(totalDays * goal.dailyHours * 10) / 10;
+	const durationLabel = formatDuration(goal.durationValue, goal.durationUnit);
+
+	const trimmedSyllabus = syllabusText.trim();
+	const clippedSyllabus =
+		trimmedSyllabus.length > MAX_SYLLABUS_CHARS
+			? `${trimmedSyllabus.slice(0, MAX_SYLLABUS_CHARS)}\n\n[Truncated due to length]`
+			: trimmedSyllabus;
+
+	return [
+		"You are an expert curriculum designer and study coach.",
+		"Analyze the uploaded syllabus PDF text below and convert it into a structured, personalised learning plan for the student's goal.",
+		"",
+		`Goal Name: ${goal.name}`,
+		`Goal Description: ${goal.description || "No additional description provided."}`,
+		`Current Knowledge Level: ${goal.knowledgeLevel}`,
+		`Target Duration: ${durationLabel} (${totalDays} days)`,
+		`Daily Available Study Hours: ${goal.dailyHours} hours/day (approx. ${totalAvailableHours} total study hours available)`,
+		`Uploaded Syllabus File: ${fileName}`,
+		"",
+		"CRITICAL SYLLABUS RULES:",
+		"1. Base all modules, topics, and subtopics strictly on the syllabus text provided below.",
+		"2. Do NOT invent unrelated topics or chapters that are absent from the syllabus.",
+		"3. Arrange modules and topics in a sensible learning order matching the syllabus progression.",
+		"4. Under each topic, list 2 to 5 specific subtopics grounded in the syllabus.",
+		'5. For every topic, determine importance ("High", "Medium", or "Low"), difficulty ("Beginner", "Intermediate", or "Advanced"), and realistic estimatedHours (number) aligned with the learner\'s available study hours.',
+		"6. For every topic, include 2 to 4 practical suggested learning activities.",
+		"7. For each topic, include prerequisites as an array of exact topic titles from this same learning plan that should be learned before it. Use an empty array when no prerequisite is needed.",
+		"8. Do not create circular prerequisite dependencies.",
+		"9. Provide a concise 1-2 sentence overall summary of the syllabus-based learning plan.",
+		"",
+		"UPLOADED SYLLABUS TEXT:",
+		clippedSyllabus,
 	].join("\n");
 }
 
@@ -209,8 +290,52 @@ function extractGeminiCandidateText(payload: unknown): string {
 export async function generateLearningPlanWithGemini(
 	goal: LearningGoal,
 	apiKey: string,
-	httpPost: HttpPostFn = defaultObsidianHttpPost
+	httpPost: HttpPostFn = defaultObsidianHttpPost,
+	model: string = DEFAULT_GEMINI_MODEL,
+	pdfAttachment?: PdfAttachment,
+	extraInstructions?: string
 ): Promise<LearningPlan> {
+	return requestGeminiLearningPlan(
+		goal,
+		buildLearningPlanPrompt(goal, pdfAttachment?.fileName, extraInstructions),
+		apiKey,
+		httpPost,
+		model,
+		pdfAttachment
+	);
+}
+
+export async function generatePlanFromSyllabusWithGemini(
+	goal: LearningGoal,
+	syllabusText: string,
+	fileName: string,
+	apiKey: string,
+	httpPost: HttpPostFn = defaultObsidianHttpPost,
+	model: string = DEFAULT_GEMINI_MODEL
+): Promise<LearningPlan> {
+	if (!syllabusText.trim()) {
+		throw new Error(
+			"Extracted syllabus text is empty. Please upload a valid text-based PDF syllabus first."
+		);
+	}
+	return requestGeminiLearningPlan(
+		goal,
+		buildSyllabusLearningPlanPrompt(goal, syllabusText, fileName),
+		apiKey,
+		httpPost,
+		model
+	);
+}
+
+async function requestGeminiLearningPlan(
+	goal: LearningGoal,
+	promptText: string,
+	apiKey: string,
+	httpPost: HttpPostFn = defaultObsidianHttpPost,
+	model: string = DEFAULT_GEMINI_MODEL,
+	pdfAttachment?: PdfAttachment
+): Promise<LearningPlan> {
+	const resolvedModel = model.trim() || DEFAULT_GEMINI_MODEL;
 	const trimmedKey = apiKey.trim();
 	if (!trimmedKey) {
 		throw new Error(
@@ -218,15 +343,29 @@ export async function generateLearningPlanWithGemini(
 		);
 	}
 
+	const parts: Array<
+		| { text: string }
+		| { inlineData: { mimeType: "application/pdf"; data: string } }
+	> = [{ text: promptText }];
+
+	if (pdfAttachment) {
+		parts.push({
+			inlineData: {
+				mimeType: "application/pdf",
+				data: pdfAttachment.base64,
+			},
+		});
+	}
+
 	const requestBody = {
 		contents: [
 			{
 				role: "user",
-				parts: [{ text: buildLearningPlanPrompt(goal) }],
+				parts,
 			},
 		],
 		generationConfig: {
-			temperature: 0.4,
+			temperature: 0.3,
 			responseMimeType: "application/json",
 			responseSchema: LEARNING_PLAN_RESPONSE_SCHEMA,
 		},
@@ -235,7 +374,7 @@ export async function generateLearningPlanWithGemini(
 	let response: HttpPostResponse;
 	try {
 		response = await httpPost({
-			url: GEMINI_ENDPOINT,
+			url: buildGeminiEndpoint(resolvedModel),
 			headers: {
 				"x-goog-api-key": trimmedKey,
 				"Content-Type": "application/json",
@@ -288,5 +427,5 @@ export async function generateLearningPlanWithGemini(
 		})();
 
 	const rawPlanText = extractGeminiCandidateText(candidatePayload);
-	return parseAndValidatePlanJson(rawPlanText, goal.id, GEMINI_MODEL);
+	return parseAndValidatePlanJson(rawPlanText, goal.id, resolvedModel);
 }

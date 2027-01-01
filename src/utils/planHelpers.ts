@@ -39,7 +39,7 @@ function normalizeTopicStatus(value: unknown): TopicStatus {
 	return "Not Started";
 }
 
-function normalizeLinkedNotes(value: unknown): string[] {
+function normalizeUniqueStringList(value: unknown): string[] {
 	if (!Array.isArray(value)) {
 		return [];
 	}
@@ -53,6 +53,10 @@ function normalizeLinkedNotes(value: unknown): string[] {
 		}
 	}
 	return [...seen];
+}
+
+function normalizeLinkedNotes(value: unknown): string[] {
+	return normalizeUniqueStringList(value);
 }
 
 function normalizeStringList(value: unknown, fallback: string[]): string[] {
@@ -115,6 +119,13 @@ function normalizeTopic(
 		prerequisites: normalizeStringList(record.prerequisites, []),
 		status: normalizeTopicStatus(record.status),
 		linkedNotes: normalizeLinkedNotes(record.linkedNotes),
+		completedSubtopics: normalizeUniqueStringList(record.completedSubtopics),
+		completedActivities: normalizeUniqueStringList(record.completedActivities),
+		pinnedDate:
+			typeof record.pinnedDate === "string" &&
+			/^\d{4}-\d{2}-\d{2}$/.test(record.pinnedDate.trim())
+				? record.pinnedDate.trim()
+				: undefined,
 	};
 }
 

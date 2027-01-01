@@ -40,6 +40,9 @@ export interface LearningTopic {
 	prerequisites: string[];
 	status?: TopicStatus;
 	linkedNotes?: string[];
+	completedSubtopics?: string[];
+	completedActivities?: string[];
+	pinnedDate?: string;
 }
 
 export interface LearningModule {
@@ -82,9 +85,15 @@ export interface TimeBlockInput {
 
 export interface LearnFlowSettings {
 	geminiApiKey: string;
+	geminiModel: string;
 	defaultDailyHours: number;
 	preferredStudyStartTime: string;
 	notesFolder: string;
+}
+
+export interface StudyActivityEntry {
+	completedItems: number;
+	minutes: number;
 }
 
 export interface LearnFlowData {
@@ -92,10 +101,14 @@ export interface LearnFlowData {
 	goals: LearningGoal[];
 	plans: Record<string, LearningPlan>;
 	timeBlocks: TimeBlock[];
+	studyActivityLog?: Record<string, StudyActivityEntry>;
+	offDays?: string[];
+	dailyCapacityOverrides?: Record<string, number>;
 }
 
 export const DEFAULT_SETTINGS: LearnFlowSettings = {
 	geminiApiKey: "",
+	geminiModel: "gemini-3.5-flash-lite",
 	defaultDailyHours: 2,
 	preferredStudyStartTime: "09:00",
 	notesFolder: "LearnFlow Notes",
@@ -106,4 +119,7 @@ export const DEFAULT_DATA: LearnFlowData = {
 	goals: [],
 	plans: {},
 	timeBlocks: [],
+	studyActivityLog: {},
+	offDays: [],
+	dailyCapacityOverrides: {},
 };

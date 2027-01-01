@@ -1,9 +1,0 @@
-{
-	"id": "learnflow-ai",
-	"name": "LearnFlow AI",
-	"version": "0.1.0",
-	"minAppVersion": "1.5.0",
-	"description": "An AI-powered learning planner and multi-goal management plugin for Obsidian.",
-	"author": "LearnFlow AI",
-	"isDesktopOnly": false
-}

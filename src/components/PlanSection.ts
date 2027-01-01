@@ -50,6 +50,17 @@ export function renderPlanSection(
 		setIcon(addIcon, "plus");
 		addBtn.createSpan({ text: "Add Learning Goal" });
 		addBtn.addEventListener("click", () => plugin.openCreateGoalModal());
+
+		const pdfEmptyBtn = emptyCard.createEl("button", {
+			cls: "learnflow-btn",
+			attr: { type: "button" },
+		});
+		const pdfEmptyIcon = pdfEmptyBtn.createSpan({ cls: "learnflow-btn-icon" });
+		setIcon(pdfEmptyIcon, "file-up");
+		pdfEmptyBtn.createSpan({ text: "Upload Syllabus PDF" });
+		pdfEmptyBtn.addEventListener("click", () => {
+			void plugin.openSyllabusUpload();
+		});
 		return;
 	}
 
@@ -65,7 +76,7 @@ export function renderPlanSection(
 	renderPlanHeader(parent, goals, goal, savedPlan, isGenerating, plugin, callbacks);
 
 	if (errorMessage) {
-		renderPlanErrorBanner(parent, errorMessage, isGenerating, goal.id, plugin);
+		renderPlanErrorBanner(parent, errorMessage, isGenerating, goal, plugin);
 	}
 
 	if (isGenerating) {
@@ -74,7 +85,7 @@ export function renderPlanSection(
 	}
 
 	if (!savedPlan) {
-		renderNoPlanState(parent, goal, plugin);
+		renderNoPlanState(parent, goal, isGenerating, plugin);
 		return;
 	}
 
@@ -180,7 +191,7 @@ function renderPlanHeader(
 			: "Generate Learning Plan",
 	});
 	actionBtn.addEventListener("click", () => {
-		void plugin.generatePlanForGoal(goal.id);
+		plugin.openGeneratePlanModal(goal);
 	});
 }
 
@@ -188,7 +199,7 @@ function renderPlanErrorBanner(
 	parent: HTMLElement,
 	message: string,
 	isGenerating: boolean,
-	goalId: string,
+	goal: LearningGoal,
 	plugin: LearnFlowPlugin
 ): void {
 	const banner = parent.createDiv({
@@ -221,7 +232,7 @@ function renderPlanErrorBanner(
 	});
 	retryBtn.disabled = isGenerating;
 	retryBtn.addEventListener("click", () => {
-		void plugin.generatePlanForGoal(goalId);
+		plugin.openGeneratePlanModal(goal);
 	});
 }
 
@@ -244,6 +255,7 @@ function renderPlanLoadingState(parent: HTMLElement, goal: LearningGoal): void {
 function renderNoPlanState(
 	parent: HTMLElement,
 	goal: LearningGoal,
+	isGenerating: boolean,
 	plugin: LearnFlowPlugin
 ): void {
 	const emptyCard = parent.createDiv({ cls: "learnflow-empty-state" });
@@ -257,15 +269,17 @@ function renderNoPlanState(
 		text: `Generate a structured curriculum for "${goal.name}" including ordered modules, topics, subtopics, importance, difficulty, time estimates, and study activities.`,
 		cls: "learnflow-muted-text",
 	});
-	const genBtn = emptyCard.createEl("button", {
+	const noPlanBtns = emptyCard.createDiv({ cls: "learnflow-empty-actions" });
+	const genBtn = noPlanBtns.createEl("button", {
 		cls: "learnflow-btn mod-cta",
 		attr: { type: "button" },
 	});
+	genBtn.disabled = isGenerating;
 	const genIcon = genBtn.createSpan({ cls: "learnflow-btn-icon" });
 	setIcon(genIcon, "sparkles");
 	genBtn.createSpan({ text: "Generate Learning Plan" });
 	genBtn.addEventListener("click", () => {
-		void plugin.generatePlanForGoal(goal.id);
+		plugin.openGeneratePlanModal(goal);
 	});
 }
 

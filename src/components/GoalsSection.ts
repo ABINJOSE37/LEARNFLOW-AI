@@ -31,7 +31,24 @@ export function renderGoalsSection(
 		cls: "learnflow-muted-text",
 	});
 
-	const addBtn = header.createEl("button", {
+	const headerActions = header.createDiv({ cls: "learnflow-header-actions" });
+	const uploadPdfBtn = headerActions.createEl("button", {
+		cls: "learnflow-btn",
+		attr: {
+			type: "button",
+			"aria-label": "Upload syllabus PDF",
+		},
+	});
+	const uploadPdfIcon = uploadPdfBtn.createSpan({ cls: "learnflow-btn-icon" });
+	setIcon(uploadPdfIcon, "file-up");
+	uploadPdfBtn.createSpan({ text: "Upload Syllabus PDF" });
+	uploadPdfBtn.addEventListener("click", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		void plugin.openSyllabusUpload();
+	});
+
+	const addBtn = headerActions.createEl("button", {
 		cls: "learnflow-btn mod-cta",
 		attr: {
 			type: "button",
@@ -251,7 +268,11 @@ function renderGoalCard(
 			: "Generate Learning Plan",
 	});
 	planBtn.addEventListener("click", () => {
-		void plugin.openGoalPlan(goal.id, !savedPlan);
+		if (savedPlan) {
+			void plugin.openGoalPlan(goal.id, false);
+		} else {
+			plugin.openGeneratePlanModal(goal);
+		}
 	});
 
 	const toggleBtn = leftActions.createEl("button", {
