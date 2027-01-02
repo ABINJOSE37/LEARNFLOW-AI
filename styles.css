@@ -3408,7 +3408,7 @@
 }
 
 /* Drag & Drop Feedback */
-.is-dragging {
+.learnflow-dashboard .is-dragging {
 	opacity: 0.45;
 	cursor: grabbing !important;
 }
@@ -3876,4 +3876,1318 @@
 	width: 12px;
 	height: 12px;
 	display: block;
+}
+
+/* ==========================================================================
+   LEARNFLOW-AI Dashboard Redesign (Strictly Scoped to .learnflow-dashboard)
+   Obsidian Native Variables + Purple (#8b5cf6) & Emerald (#10b981) Accents
+   ========================================================================== */
+
+.learnflow-dashboard {
+	--lf-purple: #8b5cf6;
+	--lf-purple-deep: #6d28d9;
+	--lf-purple-soft: color-mix(in srgb, #8b5cf6 14%, transparent);
+	--lf-purple-border: color-mix(in srgb, #8b5cf6 34%, transparent);
+	--lf-emerald: #10b981;
+	--lf-emerald-hover: #059669;
+	--lf-emerald-soft: color-mix(in srgb, #10b981 15%, transparent);
+	--lf-emerald-border: color-mix(in srgb, #10b981 36%, transparent);
+	--lf-surface: var(--background-primary);
+	--lf-panel: var(--background-secondary);
+	--lf-panel-elevated: color-mix(in srgb, var(--background-secondary) 88%, var(--text-normal) 4%);
+	--lf-outline: var(--background-modifier-border);
+	--lf-ink: var(--text-normal);
+	--lf-ink-muted: var(--text-muted);
+	--lf-hover: var(--background-modifier-hover);
+	--lf-radius-lg: 14px;
+	--lf-radius-md: 10px;
+	--lf-radius-sm: 7px;
+
+	/* Tie sub-views inside the dashboard cleanly to the unified palette */
+	--lf-accent: var(--lf-emerald);
+	--lf-accent-hover: var(--lf-emerald-hover);
+	--lf-accent-2: var(--lf-purple);
+	--lf-soft-accent: var(--lf-emerald-soft);
+	--lf-soft-purple: var(--lf-purple-soft);
+
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	width: 100%;
+	overflow: hidden;
+	background-color: var(--lf-surface);
+	color: var(--lf-ink);
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: learnflow-shell;
+}
+
+.learnflow-dashboard .lf-shell {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	width: 100%;
+	min-height: 0;
+	overflow: hidden;
+	background-color: var(--lf-surface);
+}
+
+/* ---------- Top Header Bar ---------- */
+.learnflow-dashboard .lf-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 20px;
+	background-color: var(--lf-panel);
+	border-bottom: 1px solid var(--lf-outline);
+	flex-shrink: 0;
+	box-sizing: border-box;
+}
+
+.learnflow-dashboard .lf-topbar-brand {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	min-width: 0;
+	flex-shrink: 0;
+}
+
+.learnflow-dashboard .lf-topbar-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 11px;
+	flex-shrink: 0;
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--lf-purple) 28%, transparent),
+		color-mix(in srgb, var(--lf-emerald) 24%, transparent)
+	);
+	border: 1px solid color-mix(in srgb, var(--lf-purple) 38%, transparent);
+	color: var(--lf-ink);
+	box-shadow: 0 0 18px color-mix(in srgb, var(--lf-purple) 18%, transparent);
+}
+
+.learnflow-dashboard .lf-topbar-logo svg {
+	width: 22px;
+	height: 22px;
+	display: block;
+}
+
+.learnflow-dashboard .lf-topbar-brand-text {
+	min-width: 0;
+}
+
+.learnflow-dashboard .lf-topbar-title {
+	font-size: 1rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	line-height: 1.15;
+	color: var(--lf-ink);
+	white-space: nowrap;
+}
+
+.learnflow-dashboard .lf-brand-ai {
+	color: var(--lf-emerald);
+}
+
+.learnflow-dashboard .lf-topbar-subtitle {
+	font-size: 0.72rem;
+	color: var(--lf-ink-muted);
+	margin-top: 2px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Center Tab Navigation with Emerald Bottom Highlight Bar */
+.learnflow-dashboard .lf-topbar-nav {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.learnflow-dashboard .lf-topbar-tab {
+	position: relative;
+	appearance: none;
+	border: 1px solid transparent;
+	background: transparent;
+	box-shadow: none;
+	color: var(--lf-ink-muted);
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 8px 14px 10px;
+	border-radius: 9px;
+	font-size: 0.85rem;
+	font-weight: 550;
+	line-height: 1.2;
+	height: auto;
+	cursor: pointer;
+	white-space: nowrap;
+	touch-action: manipulation;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.learnflow-dashboard .lf-topbar-tab:hover {
+	background-color: var(--lf-hover);
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-topbar-tab.is-active {
+	background-color: color-mix(in srgb, var(--lf-ink) 6%, transparent);
+	border-color: var(--lf-outline);
+	color: var(--lf-ink);
+	font-weight: 650;
+}
+
+.learnflow-dashboard .lf-topbar-tab.is-active::after {
+	content: "";
+	position: absolute;
+	left: 10px;
+	right: 10px;
+	bottom: 0;
+	height: 3px;
+	border-radius: 999px;
+	background: linear-gradient(90deg, var(--lf-emerald), color-mix(in srgb, var(--lf-emerald) 65%, var(--lf-purple)));
+	box-shadow: 0 0 8px color-mix(in srgb, var(--lf-emerald) 55%, transparent);
+}
+
+.learnflow-dashboard .lf-topbar-tab-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.learnflow-dashboard .lf-topbar-tab-icon svg {
+	width: 15px;
+	height: 15px;
+	display: block;
+}
+
+.learnflow-dashboard .lf-topbar-tab.is-active .lf-topbar-tab-icon svg {
+	color: var(--lf-emerald);
+}
+
+/* Right Header Actions */
+.learnflow-dashboard .lf-topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.learnflow-dashboard .lf-emerald-btn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 7px 14px;
+	min-height: 34px;
+	height: auto;
+	border-radius: 8px;
+	border: 1px solid var(--lf-emerald);
+	background-color: var(--lf-emerald);
+	color: #ffffff;
+	font-size: 0.82rem;
+	font-weight: 650;
+	line-height: 1.2;
+	cursor: pointer;
+	white-space: nowrap;
+	box-shadow: 0 2px 10px color-mix(in srgb, var(--lf-emerald) 28%, transparent);
+	transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.learnflow-dashboard .lf-emerald-btn:hover {
+	background-color: var(--lf-emerald-hover);
+	border-color: var(--lf-emerald-hover);
+}
+
+.learnflow-dashboard .lf-emerald-btn:active {
+	transform: translateY(0.5px);
+}
+
+.learnflow-dashboard .lf-btn-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.learnflow-dashboard .lf-btn-icon svg {
+	width: 14px;
+	height: 14px;
+	display: block;
+}
+
+.learnflow-dashboard .lf-icon-btn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border-radius: 8px;
+	border: 1px solid var(--lf-outline);
+	background-color: var(--lf-surface);
+	color: var(--lf-ink-muted);
+	box-shadow: none;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.learnflow-dashboard .lf-icon-btn:hover {
+	background-color: var(--lf-hover);
+	color: var(--lf-ink);
+	border-color: var(--background-modifier-border-hover);
+}
+
+.learnflow-dashboard .lf-icon-btn svg {
+	width: 16px;
+	height: 16px;
+	display: block;
+}
+
+/* ---------- Workspace Scroll Container ---------- */
+.learnflow-dashboard .lf-workspace-scroll {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: 18px 20px 28px;
+	box-sizing: border-box;
+}
+
+.learnflow-dashboard .lf-workspace-inner {
+	width: 100%;
+	max-width: 1480px;
+	margin: 0 auto;
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: learnflow-dashboard;
+}
+
+/* Sub-View Header Row (Goals & Plans / Calendar & Schedule) */
+.learnflow-dashboard .lf-view-subbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 16px;
+	margin-bottom: 16px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--lf-outline);
+}
+
+.learnflow-dashboard .lf-view-subbar-left {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.learnflow-dashboard .lf-view-subbar-title {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-subnav-inline {
+	margin-bottom: 0;
+}
+
+.learnflow-dashboard .lf-view-subbar-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+/* ---------- Main 2-Column Today Workspace ---------- */
+.learnflow-dashboard .lf-today-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 316px;
+	gap: 16px;
+	align-items: start;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.learnflow-dashboard .lf-today-main {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+/* Shared Card Primitive */
+.learnflow-dashboard .lf-card {
+	background-color: var(--lf-panel);
+	border: 1px solid var(--lf-outline);
+	border-radius: var(--lf-radius-lg);
+	padding: 16px 18px;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.learnflow-dashboard .lf-card-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px 12px;
+	margin-bottom: 12px;
+}
+
+.learnflow-dashboard .lf-card-title-group {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.learnflow-dashboard .lf-card-title {
+	margin: 0;
+	font-size: 0.96rem;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	color: var(--lf-ink);
+	line-height: 1.3;
+}
+
+.learnflow-dashboard .lf-card-sub {
+	margin: 0;
+	font-size: 0.77rem;
+	color: var(--lf-ink-muted);
+	line-height: 1.4;
+}
+
+.learnflow-dashboard .lf-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 0.72rem;
+	font-weight: 600;
+	color: var(--lf-ink-muted);
+	background-color: var(--lf-surface);
+	border: 1px solid var(--lf-outline);
+	white-space: nowrap;
+}
+
+.learnflow-dashboard .lf-link-btn {
+	appearance: none;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--lf-emerald);
+	font-size: 0.76rem;
+	font-weight: 600;
+	padding: 2px 6px;
+	height: auto;
+	border-radius: 5px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.learnflow-dashboard .lf-link-btn:hover {
+	background-color: var(--lf-emerald-soft);
+}
+
+/* ---------- Top Stat Row (3 Cards) ---------- */
+.learnflow-dashboard .lf-stat-row {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.learnflow-dashboard .lf-stat-card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px 18px;
+	transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.learnflow-dashboard .lf-stat-card.is-clickable {
+	cursor: pointer;
+}
+
+.learnflow-dashboard .lf-stat-card.is-clickable:hover {
+	border-color: color-mix(in srgb, var(--lf-emerald) 45%, var(--lf-outline));
+	background-color: var(--lf-panel-elevated);
+	transform: translateY(-1px);
+}
+
+.learnflow-dashboard .lf-stat-card.is-clickable:focus-visible {
+	outline: 2px solid var(--lf-emerald);
+	outline-offset: 2px;
+}
+
+.learnflow-dashboard .lf-stat-goals-layout {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.learnflow-dashboard .lf-stat-goals-info {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.learnflow-dashboard .lf-stat-label {
+	font-size: 0.8rem;
+	font-weight: 550;
+	color: var(--lf-ink-muted);
+}
+
+.learnflow-dashboard .lf-stat-value {
+	font-size: 1.65rem;
+	font-weight: 750;
+	letter-spacing: -0.025em;
+	line-height: 1.1;
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-stat-hint {
+	font-size: 0.76rem;
+	color: var(--lf-ink-muted);
+	line-height: 1.35;
+}
+
+.learnflow-dashboard .lf-stat-hint.is-emerald {
+	color: var(--lf-emerald);
+	font-weight: 550;
+}
+
+.learnflow-dashboard .lf-streak-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.learnflow-dashboard .lf-flame-icon {
+	display: inline-flex;
+	color: #f59e0b;
+}
+
+.learnflow-dashboard .lf-flame-icon svg {
+	width: 14px;
+	height: 14px;
+	display: block;
+}
+
+.learnflow-dashboard .lf-mini-ring-wrap {
+	width: 48px;
+	height: 48px;
+	flex-shrink: 0;
+}
+
+.learnflow-dashboard .lf-mini-ring {
+	transform: rotate(-90deg);
+	display: block;
+}
+
+.learnflow-dashboard .lf-ring-track {
+	fill: none;
+	stroke: color-mix(in srgb, var(--lf-outline) 90%, transparent);
+}
+
+.learnflow-dashboard .lf-ring-fill-emerald {
+	fill: none;
+	stroke: var(--lf-emerald);
+	stroke-linecap: round;
+	transition: stroke-dashoffset 0.3s ease;
+}
+
+.learnflow-dashboard .lf-progress-track {
+	width: 100%;
+	height: 7px;
+	border-radius: 999px;
+	background-color: color-mix(in srgb, var(--lf-outline) 85%, transparent);
+	overflow: hidden;
+}
+
+.learnflow-dashboard .lf-progress-track.is-slim {
+	height: 6px;
+}
+
+.learnflow-dashboard .lf-progress-fill-emerald {
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, var(--lf-emerald), #34d399);
+	transition: width 0.25s ease;
+}
+
+/* ---------- Study Activity Heatmap (Dark Gray / Purple / Emerald) ---------- */
+.learnflow-dashboard .lf-heatmap-scroll {
+	width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-bottom: 4px;
+	-webkit-overflow-scrolling: touch;
+}
+
+.learnflow-dashboard .lf-heatmap-board {
+	display: grid;
+	grid-template-columns: 30px minmax(0, 1fr);
+	gap: 8px;
+	align-items: start;
+	min-width: 600px;
+	width: 100%;
+}
+
+.learnflow-dashboard .lf-heatmap-weekdays {
+	display: grid;
+	grid-template-rows: repeat(7, 18px);
+	gap: 5px;
+	align-items: center;
+}
+
+.learnflow-dashboard .lf-heatmap-weekday-label {
+	font-size: 0.68rem;
+	color: var(--lf-ink-muted);
+	display: flex;
+	align-items: center;
+	line-height: 1;
+	height: 18px;
+}
+
+.learnflow-dashboard .lf-heatmap-grid-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.learnflow-dashboard .lf-heatmap-grid {
+	display: grid;
+	grid-template-rows: repeat(7, 18px);
+	grid-template-columns: repeat(var(--lf-hm-cols, 30), minmax(14px, 1fr));
+	grid-auto-flow: column;
+	gap: 5px;
+	width: 100%;
+}
+
+.learnflow-dashboard .lf-hm-cell {
+	width: 100%;
+	max-width: 22px;
+	height: 18px;
+	justify-self: center;
+	border-radius: 4px;
+	background-color: color-mix(in srgb, var(--lf-ink-muted) 16%, transparent);
+	border: 1px solid color-mix(in srgb, var(--lf-outline) 50%, transparent);
+	box-sizing: border-box;
+	transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.learnflow-dashboard .lf-hm-cell.level-0 {
+	background-color: color-mix(in srgb, var(--lf-ink-muted) 16%, transparent);
+}
+
+.learnflow-dashboard .lf-hm-cell.level-1 {
+	background-color: color-mix(in srgb, var(--lf-purple) 42%, var(--lf-panel));
+	border-color: color-mix(in srgb, var(--lf-purple) 55%, transparent);
+}
+
+.learnflow-dashboard .lf-hm-cell.level-2 {
+	background-color: var(--lf-purple);
+	border-color: color-mix(in srgb, var(--lf-purple) 80%, #ffffff 10%);
+}
+
+.learnflow-dashboard .lf-hm-cell.level-3 {
+	background-color: color-mix(in srgb, var(--lf-emerald) 60%, var(--lf-purple) 25%);
+	border-color: color-mix(in srgb, var(--lf-emerald) 70%, transparent);
+}
+
+.learnflow-dashboard .lf-hm-cell.level-4 {
+	background-color: var(--lf-emerald);
+	border-color: color-mix(in srgb, var(--lf-emerald) 85%, #ffffff 15%);
+}
+
+.learnflow-dashboard .lf-hm-cell.is-future {
+	opacity: 0.25;
+}
+
+.learnflow-dashboard .lf-hm-cell.is-today {
+	outline: 1.5px solid var(--lf-ink);
+	outline-offset: 1px;
+}
+
+.learnflow-dashboard .lf-hm-cell:not(.is-future):not(.is-legend):hover {
+	transform: scale(1.16);
+	z-index: 2;
+}
+
+.learnflow-dashboard .lf-hm-cell.is-legend {
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+
+.learnflow-dashboard .lf-heatmap-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.learnflow-dashboard .lf-heatmap-months {
+	display: grid;
+	grid-template-columns: repeat(var(--lf-hm-cols, 26), minmax(12px, 1fr));
+	gap: 4px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.learnflow-dashboard .lf-heatmap-month-label {
+	font-size: 0.69rem;
+	color: var(--lf-ink-muted);
+	white-space: nowrap;
+	overflow: visible;
+}
+
+.learnflow-dashboard .lf-heatmap-legend {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+.learnflow-dashboard .lf-heatmap-legend-text {
+	font-size: 0.69rem;
+	color: var(--lf-ink-muted);
+	margin: 0 2px;
+}
+
+/* ---------- Bottom Split Row ---------- */
+.learnflow-dashboard .lf-bottom-split {
+	display: grid;
+	grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr);
+	gap: 16px;
+	align-items: stretch;
+}
+
+/* Weekly Study Activity Gradient Bar Chart */
+.learnflow-dashboard .lf-weekly-card {
+	display: flex;
+	flex-direction: column;
+}
+
+.learnflow-dashboard .lf-weekly-badge {
+	padding: 5px 10px;
+	border-radius: 8px;
+	background-color: var(--lf-surface);
+	border: 1px solid var(--lf-outline);
+	text-align: right;
+	line-height: 1.15;
+}
+
+.learnflow-dashboard .lf-weekly-badge-val {
+	font-size: 0.92rem;
+	font-weight: 750;
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-weekly-badge-sub {
+	font-size: 0.66rem;
+	color: var(--lf-ink-muted);
+}
+
+.learnflow-dashboard .lf-weekly-chart {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 8px;
+	align-items: end;
+	flex: 1 1 auto;
+	min-height: 168px;
+	padding-top: 8px;
+}
+
+.learnflow-dashboard .lf-weekly-col {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 7px;
+	height: 100%;
+	min-width: 0;
+}
+
+.learnflow-dashboard .lf-weekly-track {
+	width: 100%;
+	max-width: 28px;
+	flex: 1 1 auto;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	border-radius: 6px;
+	background-color: color-mix(in srgb, var(--lf-ink-muted) 10%, transparent);
+	overflow: hidden;
+}
+
+.learnflow-dashboard .lf-weekly-bar {
+	width: 100%;
+	border-radius: 6px 6px 2px 2px;
+	background-color: color-mix(in srgb, var(--lf-ink-muted) 26%, transparent);
+	transition: height 0.3s ease;
+}
+
+.learnflow-dashboard .lf-weekly-bar.is-active {
+	background: linear-gradient(to top, var(--lf-purple) 0%, #6366f1 48%, var(--lf-emerald) 100%);
+	box-shadow: 0 0 12px color-mix(in srgb, var(--lf-purple) 22%, transparent);
+}
+
+.learnflow-dashboard .lf-weekly-label {
+	font-size: 0.72rem;
+	font-weight: 500;
+	color: var(--lf-ink-muted);
+	white-space: nowrap;
+}
+
+.learnflow-dashboard .lf-weekly-col.is-today .lf-weekly-label {
+	color: var(--lf-emerald);
+	font-weight: 700;
+}
+
+/* AI-Generated Study Plan Preview Card */
+.learnflow-dashboard .lf-plan-preview-card {
+	display: flex;
+	flex-direction: column;
+}
+
+.learnflow-dashboard .lf-plan-preview-card .lf-card-header {
+	flex-wrap: nowrap;
+	align-items: center;
+}
+
+.learnflow-dashboard .lf-plan-preview-title-row {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.learnflow-dashboard .lf-spark-icon {
+	display: inline-flex;
+	color: var(--lf-emerald);
+	flex-shrink: 0;
+}
+
+.learnflow-dashboard .lf-spark-icon svg {
+	width: 16px;
+	height: 16px;
+	display: block;
+}
+
+.learnflow-dashboard .lf-plan-preview-heading {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.learnflow-dashboard .lf-plan-preview-modules {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	flex: 1 1 auto;
+}
+
+.learnflow-dashboard .lf-preview-module {
+	padding: 12px 13px;
+	border-radius: var(--lf-radius-md);
+	background-color: var(--lf-surface);
+	border: 1px solid var(--lf-outline);
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+
+.learnflow-dashboard .lf-preview-module-top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.learnflow-dashboard .lf-preview-module-meta {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.learnflow-dashboard .lf-preview-module-title {
+	appearance: none;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+	height: auto;
+	color: var(--lf-ink);
+	font-size: 0.86rem;
+	font-weight: 650;
+	text-align: left;
+	cursor: pointer;
+	line-height: 1.3;
+}
+
+.learnflow-dashboard .lf-preview-module-title:hover {
+	color: var(--lf-emerald);
+}
+
+.learnflow-dashboard .lf-preview-module-sub {
+	font-size: 0.72rem;
+	color: var(--lf-ink-muted);
+	margin-top: 2px;
+}
+
+.learnflow-dashboard .lf-preview-module-progress {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 5px;
+	width: 112px;
+	flex-shrink: 0;
+}
+
+.learnflow-dashboard .lf-preview-module-pct {
+	font-size: 0.78rem;
+	font-weight: 700;
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-preview-topics {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+/* Interactive Emerald Checkboxes */
+.learnflow-dashboard .lf-check-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	padding: 4px 6px;
+	border-radius: 7px;
+	cursor: pointer;
+	transition: background-color 0.12s ease;
+}
+
+.learnflow-dashboard .lf-check-row:hover {
+	background-color: var(--lf-hover);
+}
+
+.learnflow-dashboard .lf-checkbox {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 16px;
+	height: 16px;
+	margin: 1px 0 0;
+	flex-shrink: 0;
+	border-radius: 4px;
+	border: 1.5px solid color-mix(in srgb, var(--lf-ink-muted) 60%, transparent);
+	background-color: transparent;
+	cursor: pointer;
+	position: relative;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.learnflow-dashboard .lf-checkbox:hover {
+	border-color: var(--lf-emerald);
+}
+
+.learnflow-dashboard .lf-checkbox:checked {
+	background-color: var(--lf-emerald);
+	border-color: var(--lf-emerald);
+}
+
+.learnflow-dashboard .lf-checkbox:checked::after {
+	content: "";
+	position: absolute;
+	left: 4.5px;
+	top: 1.5px;
+	width: 4.5px;
+	height: 8.5px;
+	border: solid #ffffff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+.learnflow-dashboard .lf-check-content {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.learnflow-dashboard .lf-check-label {
+	font-size: 0.8rem;
+	line-height: 1.35;
+	color: var(--lf-ink);
+	overflow-wrap: anywhere;
+}
+
+.learnflow-dashboard .lf-check-row.is-checked .lf-check-label {
+	color: var(--lf-ink-muted);
+	text-decoration: line-through;
+}
+
+.learnflow-dashboard .lf-check-meta {
+	font-size: 0.7rem;
+	color: var(--lf-ink-muted);
+}
+
+.learnflow-dashboard .lf-inline-empty {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 18px 12px;
+	border-radius: var(--lf-radius-md);
+	background-color: var(--lf-surface);
+	border: 1px dashed var(--lf-outline);
+	text-align: center;
+	align-items: center;
+}
+
+.learnflow-dashboard .lf-inline-empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+}
+
+/* ---------- Right Rail: Live Progress & Today's Checklist ---------- */
+.learnflow-dashboard .lf-today-rail {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 18px;
+}
+
+.learnflow-dashboard .lf-rail-title {
+	font-size: 0.96rem;
+}
+
+.learnflow-dashboard .lf-donut-wrap {
+	position: relative;
+	width: 176px;
+	height: 176px;
+	margin: 2px auto 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.learnflow-dashboard .lf-donut-svg {
+	transform: rotate(-90deg);
+	display: block;
+}
+
+.learnflow-dashboard .lf-donut-track {
+	fill: none;
+	stroke: color-mix(in srgb, var(--lf-ink-muted) 22%, transparent);
+}
+
+.learnflow-dashboard .lf-donut-fill-purple {
+	fill: none;
+	stroke: var(--lf-purple);
+	stroke-linecap: round;
+	filter: drop-shadow(0 0 8px color-mix(in srgb, var(--lf-purple) 40%, transparent));
+	transition: stroke-dashoffset 0.35s ease;
+}
+
+.learnflow-dashboard .lf-donut-center {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 18px;
+	pointer-events: none;
+}
+
+.learnflow-dashboard .lf-donut-pct {
+	font-size: 2rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	line-height: 1.05;
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-donut-sub {
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--lf-ink-muted);
+	margin-top: 2px;
+}
+
+.learnflow-dashboard .lf-donut-count {
+	font-size: 0.7rem;
+	color: var(--lf-ink-muted);
+	margin-top: 3px;
+}
+
+/* Session Timer */
+.learnflow-dashboard .lf-timer-box {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--lf-outline);
+}
+
+.learnflow-dashboard .lf-timer-readout {
+	font-size: 0.92rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-timer-controls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.learnflow-dashboard .lf-timer-btn {
+	appearance: none;
+	border: 1px solid var(--lf-outline);
+	background-color: var(--lf-surface);
+	color: var(--lf-ink);
+	border-radius: 7px;
+	padding: 5px 16px;
+	height: auto;
+	font-size: 0.78rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.learnflow-dashboard .lf-timer-btn:hover {
+	background-color: var(--lf-hover);
+	border-color: var(--lf-purple-border);
+}
+
+.learnflow-dashboard .lf-timer-btn.is-running {
+	background-color: var(--lf-purple-soft);
+	border-color: var(--lf-purple);
+	color: var(--lf-purple);
+}
+
+.learnflow-dashboard .lf-timer-reset-btn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid var(--lf-outline);
+	background-color: var(--lf-surface);
+	color: var(--lf-ink-muted);
+	cursor: pointer;
+}
+
+.learnflow-dashboard .lf-timer-reset-btn:hover {
+	background-color: var(--lf-hover);
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-timer-reset-btn svg {
+	width: 13px;
+	height: 13px;
+	display: block;
+}
+
+/* Today's Tasks Checklist */
+.learnflow-dashboard .lf-today-tasks-section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex: 1 1 auto;
+}
+
+.learnflow-dashboard .lf-today-tasks-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.learnflow-dashboard .lf-today-tasks-title {
+	margin: 0;
+	font-size: 0.84rem;
+	font-weight: 650;
+	color: var(--lf-ink);
+}
+
+.learnflow-dashboard .lf-today-tasks-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.learnflow-dashboard .lf-rail-empty {
+	padding: 12px;
+	border-radius: 8px;
+	background-color: var(--lf-surface);
+	border: 1px dashed var(--lf-outline);
+}
+
+.learnflow-dashboard .lf-more-tasks-link {
+	cursor: pointer;
+	color: var(--lf-emerald);
+	padding: 2px 6px;
+}
+
+.learnflow-dashboard .lf-more-tasks-link:hover {
+	text-decoration: underline;
+}
+
+/* Bottom AI Insight Callout Card */
+.learnflow-dashboard .lf-ai-insight {
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	padding: 11px 12px;
+	border-radius: var(--lf-radius-md);
+	background-color: var(--lf-purple-soft);
+	border: 1px solid var(--lf-purple-border);
+	color: var(--lf-ink);
+	font-size: 0.77rem;
+	line-height: 1.45;
+}
+
+.learnflow-dashboard .lf-ai-insight-icon {
+	display: inline-flex;
+	color: var(--lf-purple);
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+
+.learnflow-dashboard .lf-ai-insight-icon svg {
+	width: 15px;
+	height: 15px;
+	display: block;
+}
+
+.learnflow-dashboard .lf-ai-insight-text strong {
+	color: var(--lf-purple);
+}
+
+/* ---------- Responsive Container & Mobile Queries ---------- */
+@container learnflow-shell (max-width: 1100px) {
+	.learnflow-dashboard .lf-today-layout {
+		grid-template-columns: 1fr;
+	}
+}
+
+@container learnflow-shell (max-width: 900px) {
+	.learnflow-dashboard .lf-topbar {
+		flex-wrap: wrap;
+		gap: 10px 12px;
+		padding: 10px 14px;
+	}
+
+	.learnflow-dashboard .lf-topbar-nav {
+		order: 3;
+		flex: 1 1 100%;
+		justify-content: flex-start;
+		overflow-x: auto;
+		padding-top: 6px;
+		padding-bottom: 2px;
+		border-top: 1px solid var(--lf-outline);
+	}
+
+	.learnflow-dashboard .lf-bottom-split {
+		grid-template-columns: 1fr;
+	}
+}
+
+@container learnflow-shell (max-width: 680px) {
+	.learnflow-dashboard .lf-topbar {
+		padding: 10px 12px;
+		gap: 8px 10px;
+	}
+
+	.learnflow-dashboard .lf-topbar-brand {
+		flex: 1 1 100%;
+	}
+
+	.learnflow-dashboard .lf-topbar-actions {
+		order: 2;
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	.learnflow-dashboard .lf-emerald-btn {
+		flex: 1 1 auto;
+		padding: 6px 10px;
+		font-size: 0.78rem;
+	}
+
+	.learnflow-dashboard .lf-topbar-subtitle {
+		display: block;
+		font-size: 0.68rem;
+	}
+
+	.learnflow-dashboard .lf-stat-row {
+		grid-template-columns: 1fr;
+	}
+
+	.learnflow-dashboard .lf-workspace-scroll {
+		padding: 12px 10px 24px;
+	}
+
+	.learnflow-dashboard .lf-card {
+		padding: 14px;
+	}
+
+	.learnflow-dashboard .lf-topbar-tab {
+		padding: 7px 11px 9px;
+		font-size: 0.8rem;
+	}
+}
+
+@media (max-width: 767px) {
+	.learnflow-dashboard .lf-topbar-tab,
+	.learnflow-dashboard .lf-emerald-btn,
+	.learnflow-dashboard .lf-icon-btn,
+	.learnflow-dashboard .lf-timer-btn {
+		min-height: 40px;
+	}
+
+	.learnflow-dashboard .lf-icon-btn {
+		width: 40px;
+		height: 40px;
+	}
+
+	.learnflow-dashboard .lf-checkbox {
+		width: 18px;
+		height: 18px;
+	}
+
+	.learnflow-dashboard .lf-checkbox:checked::after {
+		left: 5px;
+		top: 2px;
+	}
 }

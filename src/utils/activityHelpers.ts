@@ -315,3 +315,87 @@ export function buildLast7DaysStats(
 
 	return stats;
 }
+
+export interface MonSunWeeklyStats {
+	days: DailyBarStat[];
+	totalMinutes: number;
+	totalHours: number;
+}
+
+/**
+ * Returns the current Monday–Sunday calendar week's study activity plus totals.
+ */
+export function buildMonSunWeeklyStats(
+	activityMap: Record<string, StudyActivityEntry>,
+	todayDate: Date = new Date()
+): MonSunWeeklyStats {
+	const today = new Date(
+		todayDate.getFullYear(),
+		todayDate.getMonth(),
+		todayDate.getDate(),
+		12
+	);
+	const todayKey = toDateKey(today);
+	// Convert JS Sunday=0..Saturday=6 into Monday=0..Sunday=6 offset
+	const daysSinceMonday = (today.getDay() + 6) % 7;
+	const monday = addLocalDays(today, -daysSinceMonday);
+
+	const days: DailyBarStat[] = [];
+	let totalMinutes = 0;
+	for (let i = 0; i < 7; i += 1) {
+		const day = addLocalDays(monday, i);
+		const dateKey = toDateKey(day);
+		const entry = activityMap[dateKey];
+		const completedItems = entry?.completedItems ?? 0;
+		const minutes = entry?.minutes ?? 0;
+		totalMinutes += minutes;
+
+		days.push({
+			date: dateKey,
+			dayLabel: day.toLocaleDateString(undefined, { weekday: "short" }),
+			completedItems,
+			minutes,
+			isToday: dateKey === todayKey,
+		});
+	}
+
+	return {
+		days,
+		totalMinutes,
+		totalHours: Math.round((totalMinutes / 60) * 10) / 10,
+	};
+}
+
+export function getTotalLoggedHours(
+	activityMap: Record<string, StudyActivityEntry>
+): number {
+	let totalMinutes = 0;
+	for (const entry of Object.values(activityMap)) {
+		if (Number.isFinite(entry.minutes) && entry.minutes > 0) {
+			totalMinutes += entry.minutes;
+		}
+	}
+	return Math.round((totalMinutes / 60) * 10) / 10;
+}
+
+const STREAK_MILESTONES = [7, 14, 21, 30, 60, 90, 100, 180, 365];
+
+export function getNextStreakMilestone(currentStreak: number): {
+	target: number;
+	daysRemaining: number;
+} {
+	const safeStreak = Math.max(0, Math.floor(currentStreak));
+	for (const milestone of STREAK_MILESTONES) {
+		if (safeStreak < milestone) {
+			return {
+				target: milestone,
+				daysRemaining: milestone - safeStreak,
+			};
+		}
+	}
+	const nextHundred = Math.ceil((safeStreak + 1) / 100) * 100;
+	return {
+		target: nextHundred,
+		daysRemaining: nextHundred - safeStreak,
+	};
+}
